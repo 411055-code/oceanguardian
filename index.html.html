@@ -1,0 +1,551 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>海洋守護者 Ocean Guardian</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1f3b57;--sea:#2a6fb0;--mint:#7fe0c3;--cream:#fdf6e3}
+*{box-sizing:border-box}button{font-family:inherit;border-radius:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d2538;font-family:'DotGothic16',"PingFang TC","Noto Sans TC",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;color:var(--ink)}
+body{display:flex;align-items:center;justify-content:center}
+#app{position:relative;overflow:hidden;background:#2a6fb0;max-width:100vw}
+#app canvas{position:absolute;inset:0;width:100%;height:100%}
+.px,.ic{image-rendering:pixelated}.ic{width:1.2em;height:1.2em;vertical-align:-.25em}
+#hud{position:absolute;top:0;left:0;right:0;display:flex;flex-wrap:wrap;gap:4px;padding:calc(6px + env(safe-area-inset-top)) 6px 4px;z-index:5;pointer-events:none;font-size:11px}
+.chip{background:var(--cream);color:var(--ink);border:3px solid var(--ink);padding:1px 6px;box-shadow:0 3px 0 rgba(0,0,0,.35),inset -2px -2px 0 rgba(0,0,0,.12)}
+#nav{position:absolute;left:0;right:0;bottom:0;display:flex;height:calc(60px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#12304a;border-top:4px solid var(--ink);z-index:6}
+.nb{flex:1;border:0;background:none;color:#fff;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}.nb:active{background:#1d4c75}
+#qa{position:absolute;left:6px;right:6px;bottom:calc(68px + env(safe-area-inset-bottom));display:flex;gap:4px;z-index:5}
+.qb{flex:1;background:var(--cream);color:var(--ink);border:3px solid var(--ink);padding:3px 0;font-size:10px;display:flex;flex-direction:column;align-items:center;box-shadow:0 3px 0 rgba(0,0,0,.4)}.qb:active{transform:translateY(2px)}
+#dui{display:none}
+#joy{position:absolute;left:14px;bottom:calc(22px + env(safe-area-inset-bottom));width:104px;height:104px;border-radius:50%;background:rgba(255,255,255,.28);border:3px solid rgba(255,255,255,.7);z-index:4;touch-action:none}
+#kn{position:absolute;left:32px;top:32px;width:40px;height:40px;background:#fff;border:3px solid var(--ink)}
+.rb{position:absolute;right:14px;border:3px solid var(--ink);font-weight:800;z-index:4;background:#ffd23f;color:#5a3b00;box-shadow:0 4px 0 #8a6a00}
+#eb{bottom:calc(34px + env(safe-area-inset-bottom));width:84px;height:68px;font-size:16px}
+#bb{bottom:calc(120px + env(safe-area-inset-bottom));width:84px;height:44px;font-size:12px;background:#fff;color:var(--ink);box-shadow:0 4px 0 #0a6ea8}
+#toast{position:absolute;top:70px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border:3px solid #fff;padding:6px 12px;font-size:13px;z-index:20;display:none;max-width:92%;text-align:center}
+#m{position:absolute;inset:0;background:rgba(8,20,40,.62);display:none;align-items:center;justify-content:center;z-index:10}
+#mb{background:var(--cream);color:var(--ink);border:4px solid var(--ink);box-shadow:inset 0 0 0 3px #e9dcb4,0 6px 0 rgba(0,0,0,.4);width:94%;max-height:80%;overflow:auto;padding:12px;touch-action:pan-y;font-size:13px}
+#mb h3{margin:0 0 6px;font-size:16px}.row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:2px dashed #cbbd8f;font-size:13px}.row .g{flex:1}.row small{color:#5a7a8c;display:block}
+.btn{border:3px solid var(--ink);padding:5px 10px;background:var(--mint);color:var(--ink);font-size:13px;box-shadow:0 3px 0 var(--ink)}.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}.btn:disabled{opacity:.45}
+.bar{height:12px;background:#fff;border:2px solid var(--ink);margin-top:3px}.bar i{display:block;height:100%;background:repeating-linear-gradient(90deg,#2a6fb0 0 6px,#3d8bff 6px 8px)}
+.cg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:11px}.cg div{background:#fff;border:2px solid var(--ink);padding:4px 2px}
+.zn{position:absolute;transform:translate(-50%,-50%);border:0;background:none;color:#fff;font-size:11px;text-shadow:1px 1px 0 #000,-1px -1px 0 #000;display:flex;flex-direction:column;align-items:center;padding:0}
+.it{position:absolute;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none}
+.gl{animation:gw 1s infinite alternate}@keyframes gw{from{box-shadow:0 0 3px var(--c)}to{box-shadow:0 0 14px var(--c)}}@keyframes sh{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+</style></head><body>
+<div id="app"><canvas id="c"></canvas><div id="hud"></div><div id="toast"></div><div id="qa"></div><div id="nav"></div><div id="sl" style="display:none"></div><div id="sr" style="display:none"></div>
+<div id="dui"><div id="joy"><div id="kn"></div></div><button class="rb" id="bb">返回船隻</button><button class="rb" id="eb">E 收集</button></div>
+<div id="m"><div id="mb"></div></div></div>
+<script>
+const $=i=>document.getElementById(i),RC=['#9aa5ad','#4cc36b','#3d8bff','#a64cff','#ffc933','#ff6bd6'],RN=['普通','少見','稀有','史詩','傳說','神話'];
+const IMP=['微小卻數量龐大，常被魚類誤食','纏繞並困住海洋生物','釋放有害物質，污染水質','破壞珊瑚礁與海底棲地','承載歷史，需妥善保存','罕見遺物，蘊含海洋祕密'],GAIN=[.2,.5,1,2,3,5];
+const T=[['吸管',0,10,'🥤'],['塑膠袋',0,20,'🛍️'],['寶特瓶',0,50,'🍼'],['鋁箔包',0,30,'🧃'],['廢棄漁網',1,150,'🕸️'],['塑膠浮球',1,200,'🔴'],['廢棄輪胎',1,300,'🛞'],['金屬桶',2,800,'🛢️'],['廢棄電器',2,1200,'📺'],['特殊漁具',2,2000,'🎣'],['沉船零件',3,3000,'⚙️'],['古老金屬製品',3,5000,'🏺'],['古董漂流瓶',4,10000,'🍾'],['特殊航海文物',4,30000,'🧭'],['神秘海洋遺物',5,50000,'🔮']];
+const IDS=RN.map((_,r)=>T.map((t,i)=>t[1]==r?i:-1).filter(i=>i>=0));
+const B=[['🛶','木製小船',0,1,10,0],['🚤','清潔工作船',10000,1,25,0],['🛥️','海洋探索船',50000,1.15,35,10],['🚢','深海研究船',150000,1.3,50,20],['⛴️','海洋旗艦',500000,1.5,80,35]];
+const EQ=[['🥅','撈網',200],['🤿','氧氣瓶',150],['📡','垃圾探測器',300],['🎒','防水背包',250],['🚀','水下推進器',300],['🔦','深海照明燈',500]];
+const ED=[l=>`範圍${46+5*(l-1)}・一次撿${1+((l-1)/3|0)}件`,l=>`氧氣 ${45+12*l} 秒`,l=>`探測範圍 ${70*l}`,l=>`容量 +${4*(l-1)}`,l=>`移速 +${7*(l-1)}%`,l=>`照明半徑 ${120+40*l}`];
+// 名稱,解鎖費,需船階,垃圾權重,小魚,黑暗度,[清澈上色,清澈下色]
+const Z=[['新手灣',0,0,[60,30,8,2,0,0],['🐟','🐠','🐡'],0,['#7be3f2','#0a6ea8']],['珊瑚礁海域',20000,2,[45,30,17,6,2,0],['🐠','🐡','🦐'],0,['#6df0d8','#087d8c']],['深藍海域',80000,2,[30,28,25,12,4,1],['🐟','🦑','🐡'],.55,['#4fa0f0','#0a2f8c']],['深海區域',200000,3,[20,25,28,18,7,2],['🦑','🐙','🐟'],.85,['#2a4b9c','#050f35']],['極地海域',500000,4,[15,20,28,22,12,3],['🐧','🐟','🦭'],.4,['#c8f2ff','#3b8fc9']]];
+const RV=[['🐢','turtle',10],['🐬','dolphin',40],['🐋','whale',70]];
+const HV={turtle:['🐢','海龜受到驚擾','你太靠近海龜，牠慌張地游走了。','海洋聲望 -2'],dolphin:['🐬','海豚離開了','海豚受到驚擾並游離此區。','15 秒內：一次只能撿 1 件、移速 -25%'],whale:['🐋','被鯨魚嚇到！','巨大的鯨魚從身旁掠過，你嚇呆了。','暫停行動 3 秒'],coral:['🪸','不小心破壞珊瑚','你撞到了脆弱的珊瑚。','海洋聲望 -1（損失已設上限，不扣金錢）']};
+const TQ=[{k:'i',i:2,n:15,d:n=>`收集 ${n} 個寶特瓶`},{k:'i',i:1,n:8,d:n=>`回收 ${n} 個塑膠袋`},{k:'a',n:30,d:n=>`收集 ${n} 件垃圾`},{k:'r',n:6,d:n=>`收集 ${n} 件少見以上垃圾`},{k:'$',n:3000,d:n=>`出售垃圾累計賺取 $${n}`},{k:'h',n:1,d:n=>'完成一次海灘淨灘'},{k:'f',n:1,d:n=>'完成一次救助任務'},{k:'v',n:3,d:n=>'發現 3 種不同海洋生物'},{k:'z',n:1,d:n=>'完成一次知識問答'}];
+const def=()=>({money:0,lv:1,xp:0,rep:0,boat:0,boats:[1,0,0,0,0],eq:[1,1,1,1,1,1],zones:[1,0,0,0,0],inv:{},codex:{},clean:[0,0,0,0,0],cnt:[0,0,0,0,0],ms:[0,0,0,0,0],titles:[],q:null,qd:'',seen:0,tk:0,sh:0,gc:{},cs:{},lic:0,resc:0,rs:[0,0,0],bt:0,ver:0,own:{},eqp:{hair:'h0',top:'t0',bottom:'b0',shoes:'s0',hat:'',bag:'',acc:''},skin:'',title:'',room:[],sp:{},mat:{},rl:0,qz:{n:0,ok:0},bl:[0,0,0,0,0],cn:[0,0]});
+let S;try{const raw=localStorage.getItem('og1');if(raw&&!localStorage.getItem('og1_backup_v1')&&!JSON.parse(raw).ver)localStorage.setItem('og1_backup_v1',raw);S=Object.assign(def(),raw?JSON.parse(raw):{})}catch(e){S=def()}
+const save=()=>{try{localStorage.setItem('og1',JSON.stringify(S))}catch(e){}};
+const H1=(i,s)=>{let x=Math.sin(i*127.1+s*311.7)*43758.5453;return x-Math.floor(x)},R=(a,b)=>a+Math.random()*(b-a);
+const hx=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16)),mix=(a,b,k)=>{a=hx(a);b=hx(b);return`rgb(${a.map((v,i)=>v+(b[i]-v)*k|0)})`};
+const cv=$('c');let g=cv.getContext('2d'),W,H,mode='harbor',G=null,K={},jx=0,jy=0,fr=0;
+function rs(){const ww=innerWidth,wh=innerHeight;let w=ww;if(ww/wh>9/16)w=Math.floor(wh*9/16);const a=$('app');a.style.width=w+'px';a.style.height=wh+'px';W=cv.width=w;H=cv.height=wh}addEventListener('resize',rs);rs();
+const spd=()=>160*B[S.boat][3]*(1+.07*(S.eq[4]-1)),rad=()=>46+5*(S.eq[0]-1)+B[S.boat][5],cap=()=>B[S.boat][4]+4*(S.eq[3]-1)+(G&&G.cb||0),bag=()=>Object.values(S.inv).reduce((a,b)=>a+b,0);
+const fm=n=>'$'+Math.round(n).toLocaleString(),rb=r=>`<b style="color:${r==5?'#d0a':RC[r]}">${RN[r]}</b>`;
+let tt;function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2200)}
+function openM(h,nob){$('mb').innerHTML=h+(nob?'':'<div style="text-align:center;margin-top:10px"><button class="btn" onclick="closeM()">關閉</button></div>');$('m').style.display='flex';if(G)G.pause=true}
+function closeM(){$('m').style.display='none';if(G)G.pause=false}
+function addXp(n){S.xp+=n;while(S.xp>=S.lv*100){S.xp-=S.lv*100;S.lv++;toast('🎉 升級！Lv.'+S.lv)}}
+function genQ(){const d=new Date().toDateString();if(S.qd==d&&S.q)return;S.qd=d;S.q=[...TQ.keys()].sort(()=>Math.random()-.5).slice(0,3).map(i=>{const t=TQ[i];return{t:i,n:t.n,p:0,c:0}});save()}
+function qp(k,i,r,v){S.q.forEach(q=>{const t=TQ[q.t];if(q.c)return;if(t.k=='a'&&k=='c')q.p++;if(t.k=='i'&&k=='c'&&t.i==i)q.p++;if(t.k=='r'&&k=='c'&&r>=1)q.p++;if(t.k=='$'&&k=='s')q.p+=v;if('hfvz'.includes(k)&&t.k==k)q.p++;q.p=Math.min(q.p,q.n)})}
+function hud(){let h=`<span class=chip>💰${fm(S.money)}</span><span class=chip>⭐Lv.${S.lv}</span><span class=chip>🌊聲望 ${S.rep}</span><span class=chip>${B[S.boat][0]}${B[S.boat][1]}</span>`;
+if(mode=='harbor')h+=`<span class=chip>🎫${S.tk} 💎${S.sh}</span><span class=chip>📋任務 ${S.q.filter(q=>q.p>=q.n).length}/3</span>`;else if(G)h+=`<span class=chip>🫧${Math.ceil(G.oxy)}秒</span><span class=chip>🎒${bag()}/${cap()}</span><span class=chip>✨${Z[G.z][0]} ${S.clean[G.z].toFixed(1)}%</span>`;if(mode=='beach'&&BE)h+=`<span class=chip>⏱${Math.ceil(BE.t)}秒</span><span class=chip>✅${BE.ok}/${BE.tot}</span><span class=chip>分數 ${BE.sc}</span>`;$('hud').innerHTML=h}
+// ---------- 場景繪製 ----------
+function em(x,y,s,ch,a,fl){g.save();g.globalAlpha=a==null?1:a;g.translate(x,y);if(fl)g.scale(-1,1);g.font=s+'px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ch,0,0);g.restore()}
+function bg(g,c,t,w,h,z){const k=c/100,gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,mix('#8c917c',Z[z][6][0],k));gr.addColorStop(1,mix('#444a45',Z[z][6][1],k));g.fillStyle=gr;g.fillRect(0,0,w,h);
+for(let i=0;i<5;i++){const x=(i*.22+.05)*w+Math.sin(t*.3+i)*20;g.fillStyle=`rgba(255,255,255,${(.03+.13*k)*(.6+.4*Math.sin(t+i))})`;g.beginPath();g.moveTo(x,0);g.lineTo(x+60,0);g.lineTo(x-90+i*20,h);g.lineTo(x-170+i*20,h);g.fill()}
+g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=1.5;for(let i=0,n=8+k*22|0;i<n;i++){const x=H1(i,12)*w+Math.sin(t+i)*8,y=h-((H1(i,13)*h+t*(20+H1(i,14)*30))%h);g.beginPath();g.arc(x,y,2+H1(i,15)*3,0,7);g.stroke()}
+g.fillStyle=`rgba(90,75,40,${.32*(1-k)})`;g.fillRect(0,0,w,h)}
+function decor(g0,c,t,w,h,fake,z){const k=c/100,sc=w>800?1:.6;const gg=g;
+g.fillStyle=mix('#6a665a','#e9d79b',k);g.fillRect(0,h-36*sc,w,40*sc);
+for(let i=0,n=6+k*14|0;i<n;i++){const x=H1(i,3)*w,y=h-8-H1(i,4)*30*sc,l=(50+H1(i,5)*50)*sc;g.strokeStyle=mix('#6f7a55','#2fbf6a',k);g.lineWidth=6*sc;g.lineCap='round';g.beginPath();g.moveTo(x,y);for(let j=1;j<=4;j++)g.lineTo(x+Math.sin(t*1.5+i+j)*4*j,y-l*j/4);g.stroke()}
+for(let i=0,n=4+k*14|0;i<n;i++){const[x,y]=cp(i,w,h),s=sc*(20+H1(i,6)*22);g.strokeStyle=g.fillStyle=`hsl(${H1(i,7)*360|0},${12+70*k|0}%,${44+8*k|0}%)`;g.lineWidth=s/4;g.lineCap='round';for(let b=-1;b<=1;b++){const ex=x+b*s*.6,ey=y-s*(1.1-Math.abs(b)*.3);g.beginPath();g.moveTo(x,y);g.lineTo(ex,ey);g.stroke();g.beginPath();g.arc(ex,ey,s/6,0,7);g.fill()}}
+const fa=Z[z][4].slice(0,1+Math.floor(k*(Z[z][4].length-1)));
+for(let i=0,n=3+k*16|0;i<n;i++){const sp=20+H1(i,8)*40,d=i%2?1:-1,x=((H1(i,9)*w+d*t*sp)%w+w)%w,y=h*.15+H1(i,10)*h*.6+Math.sin(t+i)*12;emg('c:'+E2N[fa[i%fa.length]],x,y,(28+H1(i,11)*16)*(fake?.7:1),fa[i%fa.length],.5+.5*k,d>0)}
+if(fake)for(let i=0,n=Math.round(16*(1-k));i<n;i++)em(H1(i,20)*w,h*.5+H1(i,21)*h*.45,20,T[(i*5)%7][3],.9)}
+const cp=(i,w,h)=>[H1(i,1)*(w-160)+80,h*.6+H1(i,2)*(h*.34)];
+function drawHarbor(t){const avg=Math.max(45,S.clean.reduce((a,b)=>a+b,0)/5);bg(g,avg,t,W,H,0);const hz=H*.34;const sk=g.createLinearGradient(0,0,0,hz);sk.addColorStop(0,'#7fd4ff');sk.addColorStop(1,'#e6fbff');g.fillStyle=sk;g.fillRect(0,0,W,hz);
+sun(W*.8,hz*.45);cloud((t*20)%(W+120)-60,hz*.3,1);cloud((t*12+300)%(W+120)-60,hz*.62,.8);
+g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=3;for(let r=0;r<3;r++){g.beginPath();for(let x=0;x<=W;x+=12){const y=hz+8+r*14+Math.sin(x/30+t*2+r)*4;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+isl(W*.14,hz+78,1,t);isl(W*.88,hz+122,1.2,t);emg(S.skin&&IC[S.skin]?S.skin:S.skin?'':'b'+S.boat,W/2,hz-6+Math.sin(t*2)*4,Math.min(110,W*.3),S.skin&&ITM[S.skin]?ITM[S.skin][2]:B[S.boat][0]);g.fillStyle='#fff';g.font='bold 30px system-ui';g.textAlign='center';g.shadowColor='#0a6ea8';g.shadowBlur=8;g.fillText('海洋守護者',W/2,hz+70);g.font='14px system-ui';g.fillText('Ocean Guardian・清理海洋，守護生命',W/2,hz+94);g.shadowBlur=0;BT=[];S.q.forEach((q,i)=>{if(q.c)return;const x=W*[.27,.73,.5,.38][i]+Math.sin(t+i*2)*10,y=hz+130+i*28+Math.cos(t*1.3+i)*5;emg('t12',x,y,48,'🍾');if(q.p>=q.n)emg('u:star',x+20,y-26,24,'✨');BT.push([x,y,i])})}
+// ---------- 潛水 ----------
+function canEnter(z){if(!S.zones[z]){toast('尚未解鎖');return 0}if(S.boat<Z[z][2]){toast('需要使用「'+B[Z[z][2]][1]+'」以上的船');return 0}if(z==3&&S.eq[5]<3){toast('需要深海照明燈 Lv.3');return 0}return 1}
+function pickId(z){const w=Z[z][3],s=w.reduce((a,b)=>a+b);let x=Math.random()*s,r=0;while(r<5&&x>=w[r]){x-=w[r];r++}const L=IDS[r];return L[Math.random()*L.length|0]}
+function startDive(z){if(!canEnter(z))return;closeM();const c=S.clean[z],k=c/100,w=1800,h=1300;
+G={z,w,h,x:w/2,y:100,face:1,t:0,oxy:45+12*S.eq[1],it:[],cr:[],ft:[],slow:0,frz:0,inv:0,got:0,pause:false,near:-1,nd:999,atBoat:0,g0:c};
+for(let i=0,n=Math.max(6,Math.round(10+45*(1-k)));i<n;i++)G.it.push({id:pickId(z),x:R(60,w-60),y:R(190,h-70),ph:R(0,6)});
+const av=RV.filter(v=>c>=v[2]);if(av.length)for(let i=0,n=Math.round(1+k*3);i<n;i++){const v=av[Math.random()*av.length|0],a=R(0,6.28),s=R(40,70);G.cr.push({e:v[0],ty:v[1],x:R(100,w-100),y:R(250,h-150),vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:v[1]=='whale'?42:24,sz:v[1]=='whale'?80:46,tm:R(2,5)})}
+diveExtra(c,z);setMode('dive');toast('進入「'+Z[z][0]+'」！')}
+function setMode(m){mode=m;$('hmenu').style.display=m=='harbor'?'grid':'none';$('dui').style.display=m!='harbor'?'block':'none';$('bb').textContent=m=='beach'?'結束':'返回船隻';hud()}
+function endDive(auto){const n=G.got,z=G.z,d=(S.clean[z]-G.g0).toFixed(1);G=null;setMode('harbor');save();openM(`<div style="text-align:center"><div style="font-size:54px">⚓</div><h3>${auto?'氧氣耗盡，自動返回！':'回到港口'}</h3><p>本次收集 <b>${n}</b> 件垃圾<br>${Z[z][0]}清潔度 +${d}%（目前 ${S.clean[z].toFixed(1)}%）</p><button class="btn" onclick="sellM()">♻️ 前往回收中心</button></div>`)}
+function hit(ty){const e=HV[ty];G.inv=3;if(ty=='turtle')S.rep=Math.max(0,S.rep-2);if(ty=='coral')S.rep=Math.max(0,S.rep-1);if(ty=='dolphin')G.slow=15;if(ty=='whale')G.frz=3;
+openM(`<div style="text-align:center"><div style="font-size:70px">${e[0]}</div><h3>${e[1]}</h3><p>${e[2]}</p><p><b>${e[3]}</b></p><button class="btn" onclick="closeM()">確認</button></div>`,1);save()}
+function upd(dt){if(G.pause)return;G.t+=dt;G.oxy-=dt;if(G.oxy<=0){endDive(1);return}
+G.inv=Math.max(0,G.inv-dt);G.slow=Math.max(0,G.slow-dt);G.frz=Math.max(0,G.frz-dt);
+let ix=(K.arrowright||K.d?1:0)-(K.arrowleft||K.a?1:0)+jx,iy=(K.arrowdown||K.s?1:0)-(K.arrowup||K.w?1:0)+jy;const m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m}
+const sp=G.frz>0?0:spd()*(G.slow>0?.75:1);G.x=Math.max(20,Math.min(G.w-20,G.x+ix*sp*dt));G.y=Math.max(40,Math.min(G.h-30,G.y+iy*sp*dt));if(ix)G.face=ix>0?1:-1;
+G.cr.forEach(c=>{c.tm-=dt;if(c.tm<=0){const a=R(0,6.28),s=R(40,70);c.vx=Math.cos(a)*s;c.vy=Math.sin(a)*s;c.tm=R(2,5)}c.x+=c.vx*dt;c.y+=c.vy*dt;if(c.x<40||c.x>G.w-40)c.vx*=-1;if(c.y<200||c.y>G.h-80)c.vy*=-1;
+if(G.inv<=0&&Math.hypot(c.x-G.x,c.y-G.y)<c.r+14)hit(c.ty)});
+if(G.inv<=0)for(let i=0;i<6;i++){const[x,y]=cp(i,G.w,G.h);if(Math.hypot(x-G.x,y-G.y)<30){const a=Math.atan2(G.y-y,G.x-x);G.x+=Math.cos(a)*50;G.y+=Math.sin(a)*50;hit('coral');break}}
+G.near=-1;G.nd=999;G.it.forEach((o,i)=>{const d=Math.hypot(o.x-G.x,o.y-G.y);if(d<G.nd){G.nd=d;G.near=i}});G.atBoat=Math.hypot(G.w/2-G.x,50-G.y)<120;
+dvx(dt);G.ft=G.ft.filter(f=>(f.l-=dt)>0);G.ft.forEach(f=>f.y-=30*dt)}
+function act(){if(mode=='beach')return bAct();if(mode!='dive'||!G||G.pause)return;if(G.atBoat){endDive();return}if(G.frz>0)return;if(G.inj&&!G.inj.d&&Math.hypot(G.inj.x-G.x,G.inj.y-G.y)<80){rescueM();return}
+const left=cap()-bag();if(left<=0){toast('🎒 背包已滿！請返回船隻');return}
+const r=rad(),n=Math.min(G.slow>0?1:1+((S.eq[0]-1)/3|0),left),ls=G.it.map((o,i)=>[Math.hypot(o.x-G.x,o.y-G.y),i]).filter(a=>a[0]<=r).sort((a,b)=>a[0]-b[0]).slice(0,n);
+if(!ls.length){toast('附近沒有垃圾');return}
+ls.map(a=>a[1]).sort((a,b)=>b-a).forEach(i=>{const o=G.it.splice(i,1)[0];collect(o)});save()}
+function collect(o){const t=T[o.id],r=t[1],z=G.z;S.inv[o.id]=(S.inv[o.id]||0)+1;S.codex[o.id]=1;S.cnt[z]++;G.got++;matDrop(r);
+S.clean[z]=Math.min(100,+(S.clean[z]+GAIN[r]*(S.rs[1]?1.25:1)).toFixed(2));addXp(5+r*8);qp('c',o.id,r);S.rep+=r>=2?1:0;
+G.ft.push({x:o.x,y:o.y,l:1.2,s:`+${t[0]}`,c:r==5?'#ff6bd6':RC[r]});msCheck(z)}
+function msCheck(z){const M=[25,50,75,100],RW=[[1500,5],[4000,10],[10000,20],[30000,50]];while(S.ms[z]<4&&S.clean[z]>=M[S.ms[z]]){const i=S.ms[z]++,m=RW[i][0]*(z+1);S.money+=m;S.rep+=RW[i][1];S.sh+=i>=2?2:0;
+if(i==3){const ti=Z[z][0]+'守護者';S.own['rz'+z]=1;S.sh+=5;if(!S.titles.includes(ti))S.titles.push(ti);openM(`<div style="text-align:center"><div style="font-size:64px">🐠🪸🐢</div><h3>🎉 ${Z[z][0]} 復育完成！</h3><p>恭喜你！這片海域在你的努力下重新恢復了生機。原本混濁的海水再次變得清澈，魚群重新回到珊瑚礁。這片海洋因為你的努力而變得更加美好！</p><p>獲得稱號「${ti}」<br>獎勵 ${fm(m)}、聲望 +${RW[i][1]}</p><button class="btn" onclick="closeM()">繼續守護</button></div>`,1)}else toast(`🌱 復育 ${M[i]}%！獲得 ${fm(m)}、聲望 +${RW[i][1]}`)}}
+function drawDive(){const z=G.z,c=S.clean[z],cx=Math.max(0,Math.min(G.w-W,G.x-W/2)),cy=Math.max(0,Math.min(G.h-H,G.y-H/2)),t=G.t,r=rad(),det=70*S.eq[2];
+bg(g,c,t,W,H,z);g.save();g.translate(-cx|0,-cy|0);decor(g,c,t,G.w,G.h,0,z);
+emg(S.skin&&IC[S.skin]?S.skin:S.skin?'':'b'+S.boat,G.w/2,44,96,S.skin&&ITM[S.skin]?ITM[S.skin][2]:B[S.boat][0]);if(G.atBoat){g.fillStyle='#fff';g.font='bold 15px system-ui';g.textAlign='center';g.fillText('按 E / 返回船隻 回港',G.w/2,100)}
+G.it.forEach(o=>{const T0=T[o.id],rc=T0[1]==5?`hsl(${t*120%360},90%,60%)`:RC[T0[1]],y=o.y+Math.sin(t*2+o.ph)*5,d=Math.hypot(o.x-G.x,o.y-G.y);
+g.fillStyle=rc;g.globalAlpha=.28;g.beginPath();g.arc(o.x,y,22,0,7);g.fill();g.globalAlpha=1;emg('t'+o.id,o.x,y,42,T0[3]);
+if(d<det){g.strokeStyle=rc;g.lineWidth=2;g.beginPath();g.arc(o.x,y,26+Math.sin(t*5)*3,0,7);g.stroke()}});
+dvd(t);G.cr.forEach(c=>emg('c:'+({'🐢':'海龜','🐬':'海豚','🐋':'鯨魚'}[c.e]),c.x,c.y,c.sz*1.3,c.e,1,c.vx>0));
+if(G.near>=0&&G.nd<r+60){const o=G.it[G.near],T0=T[o.id];g.font='bold 13px system-ui';g.textAlign='center';const s=`${T0[0]}｜${RN[T0[1]]}｜${fm(T0[2])}｜${G.nd<=r?'按 E 收集':'再靠近一點'}`,w=g.measureText(s).width+14;g.fillStyle='rgba(7,59,92,.85)';g.fillRect(o.x-w/2,o.y-58,w,22);g.fillStyle=T0[1]==5?'#ff9be8':'#fff';g.fillText(s,o.x,o.y-43)}
+g.strokeStyle='rgba(255,255,255,.35)';g.setLineDash([5,5]);g.beginPath();g.arc(G.x,G.y,r,0,7);g.stroke();g.setLineDash([]);
+if(G.inv<=0||(t*10|0)%2)emg('pd',G.x,G.y,52,'🤿',1,G.face<0);
+G.ft.forEach(f=>{g.globalAlpha=Math.min(1,f.l);g.fillStyle=f.c;g.font='bold 18px system-ui';g.textAlign='center';g.fillText(f.s,f.x,f.y);g.globalAlpha=1});g.restore();
+// 探測器：畫面外垃圾箭頭
+G.it.forEach(o=>{const d=Math.hypot(o.x-G.x,o.y-G.y),sx=o.x-cx,sy=o.y-cy;if(d<det&&(sx<0||sx>W||sy<0||sy>H)){const px=Math.max(14,Math.min(W-14,sx)),py=Math.max(60,Math.min(H-14,sy));g.fillStyle=RC[T[o.id][1]];g.beginPath();g.arc(px,py,7,0,7);g.fill()}});
+if(Z[z][5]>0){const px=G.x-cx,py=G.y-cy,L=120+40*S.eq[5],gr=g.createRadialGradient(px,py,L*.3,px,py,L*1.5);gr.addColorStop(0,'rgba(0,8,25,0)');gr.addColorStop(1,`rgba(0,8,25,${Z[z][5]*(1-c/300)})`);g.fillStyle=gr;g.fillRect(0,0,W,H)}
+if(G.frz>0){g.fillStyle='rgba(255,255,255,.25)';g.fillRect(0,0,W,H)}}
+// ---------- 選單 ----------
+function zoneM(){openM('<h3>🌊 選擇海域</h3>'+Z.map((z,i)=>{const ok=S.zones[i];return`<div class="row"><div class="g"><b>${z[0]}</b>${i==3?'（需照明燈Lv.3）':''}<small>清潔度 ${S.clean[i].toFixed(1)}%・需「${B[z[2]][1]}」以上${ok?'':'・解鎖 '+fm(z[1])}</small><div class="bar"><i style="width:${S.clean[i]}%"></i></div></div>${ok?`<button class="btn" onclick="startDive(${i})">出海</button>`:`<button class="btn" onclick="unlockZ(${i})">解鎖</button>`}</div>`}).join(''))}
+function unlockZ(i){if(S.money<Z[i][1]){toast('金錢不足！需要 '+fm(Z[i][1]));return}S.money-=Z[i][1];S.zones[i]=1;save();hud();zoneM();toast('🎉 已解鎖 '+Z[i][0])}
+function sellM(){const ids=Object.keys(S.inv).filter(i=>S.inv[i]>0);let tot=0;const rows=ids.map(i=>{const t=T[i],n=S.inv[i];tot+=n*t[2];return`<div class="row">${pic('t'+i,t[3],38)}<div class="g">${t[0]} ${rb(t[1])}<small>×${n}・單價 ${fm(t[2])}・小計 ${fm(n*t[2])}</small></div><button class="btn" onclick="sell(${i})">出售</button></div>`}).join('');
+openM(npcH('rec')+`<h3>♻️ 回收中心</h3>${rows||'<p>背包是空的，快出海撿垃圾吧！</p>'}<div class="row"><div class="g"><b>總價 ${fm(tot)}</b></div><button class="btn" ${tot?'':'disabled'} onclick="sell(-1)">全部出售</button></div>`)}
+function sell(i){let v=0;(i<0?Object.keys(S.inv):[i]).forEach(k=>{v+=(S.inv[k]||0)*T[k][2];S.inv[k]=0});v=Math.round(v*(S.rs[0]?1.15:1));S.money+=v;qp('s',0,0,v);save();hud();sellM();toast('💰 獲得 '+fm(v))}
+function boatM(){openM('<h3>⚓ 船隻商店</h3>'+B.map((b,i)=>`<div class="row"><span style="font-size:30px">${b[0]}</span><div class="g"><b>${b[1]}</b><small>速度×${b[3]}・容量 ${b[4]}・探索範圍 +${b[5]}</small></div>${S.boats[i]?(S.boat==i?'<b>使用中</b>':`<button class="btn" onclick="useBoat(${i})">裝備</button>`):`<button class="btn" onclick="buyBoat(${i})">${fm(b[2])}</button>`}</div>`).join(''))}
+function buyBoat(i){if(S.money<B[i][2]){toast('金錢不足！');return}S.money-=B[i][2];S.boats[i]=1;S.boat=i;save();hud();boatM();toast('🎉 購入 '+B[i][1])}
+function useBoat(i){if(!S.boats[i])return;S.boat=i;save();hud();boatM()}
+const ecost=i=>EQ[i][2]*S.eq[i]*S.eq[i];
+function eqM(){openM('<h3>🔧 裝備商店</h3>'+EQ.map((e,i)=>{const l=S.eq[i];return`<div class="row"><span style="font-size:28px">${e[0]}</span><div class="g"><b>${e[1]} Lv.${l}</b><small>${ED[i](l)}${l<10?' → '+ED[i](l+1):''}</small></div>${l<10?`<button class="btn" onclick="upEq(${i})">${fm(ecost(i))}</button>`:'<b>MAX</b>'}</div>`}).join(''))}
+function upEq(i){const c=ecost(i);if(S.money<c){toast('金錢不足！');return}S.money-=c;S.eq[i]++;save();hud();eqM()}
+function bagM(){const ids=Object.keys(S.inv).filter(i=>S.inv[i]>0);openM(`<h3>🎒 背包 ${bag()}/${cap()}</h3><div class="bar"><i style="width:${bag()/cap()*100}%"></i></div>${ids.map(i=>`<div class="row">${pic('t'+i,T[i][3],34)}<div class="g">${T[i][0]} ${rb(T[i][1])}</div>×${S.inv[i]}</div>`).join('')||'<p>目前沒有垃圾</p>'}<button class="btn" style="margin-top:8px" onclick="sellM()">前往回收中心</button>`)}
+function codexM(){openM(`<h3>📖 垃圾圖鑑 ${Object.keys(S.codex).length}/${T.length}</h3><div class="cg">${T.map((t,i)=>S.codex[i]?`<div><div style="font-size:30px">${t[3]}</div><b>${t[0]}</b><br>${rb(t[1])}・${fm(t[2])}<br><small>${IMP[t[1]]}</small></div>`:`<div><div style="font-size:30px;filter:grayscale(1) brightness(0)">${t[3]}</div><b>？？？</b><br>${rb(t[1])}<br><small>尚未收集</small></div>`).join('')}</div>`)}
+const questM=()=>toast('點擊海上漂流的 🍾 查看任務');
+function claim(i){const q=S.q[i];if(q.c||q.p<q.n)return;q.c=1;S.money+=1500;S.rep+=2;S.tk++;addXp(40);save();hud();closeM();toast('🍾 獲得 $1,500、經驗40、聲望+2、扭蛋券×1')}
+const stg=c=>c<=25?'初步清理':c<=50?'逐漸清澈':c<=75?'生機恢復':c<100?'接近健康':'完整復育';
+function restM(){const un=Z.map((z,i)=>i).filter(i=>S.zones[i]);openM(`<h3>🌱 海域復育紀錄</h3>`+(S.titles.length?`<p>🏅 稱號：${S.titles.join('、')}</p>`:'')+un.map(i=>`<div class="row"><div class="g"><b>${Z[i][0]}</b>・${stg(S.clean[i])} ${S.clean[i].toFixed(1)}%<small>已清理 ${S.cnt[i]} 件・復育獎勵 ${'25/50/75/100'.split('/').map((m,j)=>S.ms[i]>j?'✅'+m+'%':'⬜'+m+'%').join(' ')}</small><div class="bar"><i style="width:${S.clean[i]}%"></i></div></div></div>`).join('')+`<p><b>復育前後比較</b>（拖曳滑桿）</p><select id="cz" onchange="drawCmp()">${un.map(i=>`<option value="${i}">${Z[i][0]}</option>`).join('')}</select><canvas id="cc" style="position:static;width:100%;border-radius:12px;margin-top:6px;display:block"></canvas><input id="cs" type="range" value="50" style="width:100%" oninput="drawCmp()">`);drawCmp()}
+function drawCmp(){const cc=$('cc'),z=+$('cz').value,c=S.clean[z],a=c>0?c:100,p=$('cs').value/100,w=cc.width=360,h=cc.height=180,x=cc.getContext('2d'),t=performance.now()/1000,gs=g;
+draw2(cc,x,0,z,t,w,h,1);x.save();x.beginPath();x.rect(p*w,0,w,h);x.clip();draw2(cc,x,a,z,t,w,h,1);x.restore();
+x.fillStyle='#fff';x.fillRect(p*w-1,0,2,h);x.font='bold 12px system-ui';x.fillStyle='#fff';x.shadowColor='#000';x.shadowBlur=4;x.textAlign='left';x.fillText('復育前',6,16);x.textAlign='right';x.fillText(c>0?'現在 '+c.toFixed(0)+'%':'目標預覽 100%',w-6,16)}
+function draw2(cc,x,c,z,t,w,h){const sg=g;g=x;bg(x,c,t,w,h,z);decor(x,c,t,w,h,1,z);g=sg}
+function setM(){openM(`<h3>⚙️ 遊戲設定</h3><p>進度會自動儲存於瀏覽器（localStorage）。<br>操作：WASD／方向鍵移動，E 收集，手機使用虛擬搖桿與按鈕。</p><button class="btn" style="background:#ff8a80" onclick="resetSave()">🗑️ 重置存檔</button>`)}
+function resetSave(){if(confirm('確定要刪除所有進度嗎？')&&confirm('再次確認：存檔將永久消失！')){try{localStorage.removeItem('og1')}catch(e){}S=def();migrate();genQ();hud();closeM();toast('存檔已重置')}}
+// ---------- 輸入與主迴圈 ----------
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();K[k]=1;if(k=='e')act();if(k.startsWith('arrow'))e.preventDefault()});addEventListener('keyup',e=>K[e.key.toLowerCase()]=0);
+const J=$('joy'),kn=$('kn');function mv(e){const r=J.getBoundingClientRect(),M=r.width/2;let dx=e.clientX-r.left-M,dy=e.clientY-r.top-M;const m=Math.hypot(dx,dy);if(m>M){dx*=M/m;dy*=M/m}jx=dx/M;jy=dy/M;kn.style.transform=`translate(${dx}px,${dy}px)`}
+J.onpointerdown=e=>{J.setPointerCapture(e.pointerId);mv(e)};J.onpointermove=e=>{if(J.hasPointerCapture(e.pointerId))mv(e)};J.onpointerup=J.onpointercancel=()=>{jx=jy=0;kn.style.transform=''};
+$('eb').onpointerdown=e=>{e.preventDefault();act()};$('bb').onpointerdown=e=>{e.preventDefault();if(mode=='beach')return endBeach();if(G&&!G.pause){G.atBoat?endDive():toast('請先游回船隻附近（畫面最上方）')}};
+let lt=0;function loop(ts){const dt=Math.min(.05,(ts-lt)/1000||0);lt=ts;if(mode=='dive'&&G){upd(dt);if(G)drawDive()}else if(mode=='beach'&&BE){bUpd(dt);if(BE)drawBeach(ts/1000)}else drawHarbor(ts/1000);pixelate();if(++fr%10==0)hud();requestAnimationFrame(loop)}
+
+let BT=[],BE=null,EX=null;
+cv.onpointerdown=e=>{if(mode!='harbor'||$('m').style.display=='flex')return;BT.forEach(b=>{if(Math.hypot(e.clientX-b[0],e.clientY-b[1])<36)bottleM(b[2])})};
+function bottleM(i){const q=S.q[i],t=TQ[q.t],ok=q.p>=q.n;openM(`<div style="text-align:center"><div style="font-size:54px">🍾</div><h3>漂流瓶任務</h3><p>📜 ${t.d(q.n)}</p><div class="bar"><i style="width:${q.p/q.n*100}%"></i></div><small>${q.p}/${q.n}</small><p>獎勵：$1,500・經驗40・聲望+2・扭蛋券×1</p><button class="btn" ${ok?'':'disabled'} onclick="claim(${i})">${ok?'領取獎勵':'尚未完成'}</button></div>`)}
+const E2N={'🐟':'沙丁魚','🐠':'熱帶魚','🐡':'河豚','🦐':'蝦','🦑':'魷魚','🐙':'章魚','🐧':'企鵝','🦭':'海豹'},RS=[[['🐟','沙丁魚'],['🐢','海龜']],[['🐬','海豚'],['🦭','海豹']],[['🐋','鯨魚'],['🦈','鯨鯊']]],LN=['','初級救助證照','中級救助證照','高級救助證照'],LF=[0,5000,30000,100000];
+const ZX=[['🦭','斑海豹'],['🐠','皇帝神仙魚'],['🐳','藍鯨寶寶'],['🐙','巨型章魚'],['🐧','皇帝企鵝']],ZE=['🌊 發現被沖來的漂流寶箱！','🪸 珊瑚礁間藏著舊錢袋！','💎 海流帶來閃亮遺物！','🐙 深海熱泉旁有遺落補給！','🧊 冰層下發現考察隊補給！'];
+function see(n,v){if(!n||S.cs[n]>=(v||1))return;const nw=!S.cs[n];S.cs[n]=v||1;if(nw)qp('v')}
+function diveExtra(c,z){G.ev=30;G.oxy+=S.rs[2]*20+S.cn[0]*30;G.cb=S.cn[1]*10;S.cn=[0,0];Z[z][4].slice(0,1+Math.floor(c/100*(Z[z][4].length-1))).forEach(e=>see(E2N[e]));G.cr.forEach(r=>see({'🐢':'海龜','🐬':'海豚','🐋':'鯨魚'}[r.e]));
+if(Math.random()<.6)G.inj=pickInj(c);
+if(c>=100)G.ex={x:R(150,G.w-150),y:R(300,G.h-150),e:ZX[z][0],n:ZX[z][1],vx:30}}
+function dvx(dt){G.ev-=dt;if(G.ev<=0){G.ev=40;const m=(G.z+1)*500;S.money+=m;toast(ZE[G.z]+' +'+fm(m))}const x=G.ex;if(x){x.x+=x.vx*dt;x.y+=Math.sin(G.t)*20*dt;if(x.x<60||x.x>G.w-60)x.vx*=-1;if(!S.cs[x.n]&&Math.hypot(x.x-G.x,x.y-G.y)<80){see(x.n);S.rep+=3;toast('🌟 發現專屬生物：'+x.n+'！聲望+3');save()}}}
+function dvd(t){const I=G.inj;if(I&&!I.d){emg('c:'+I.n,I.x,I.y,60,I.e,.9);em(I.x,I.y-38+Math.sin(t*5)*4,24,'🆘');if(Math.hypot(I.x-G.x,I.y-G.y)<80){g.font='bold 13px system-ui';g.textAlign='center';g.fillStyle='#fff';g.fillText('受傷的'+I.n+'（需'+LN[I.tier]+'）按 E 救助',I.x,I.y+40)}}if(G.ex)emg('c:'+G.ex.n,G.ex.x,G.ex.y,72,G.ex.e,1,G.ex.vx>0)}
+function rescueM(){const I=G.inj;if(S.lic<I.tier){const f=!I.rp;if(f){I.rp=1;S.rep++;save()}openM(`<div style="text-align:center"><div style="font-size:60px">${I.e}</div><h3>受傷的${I.n}</h3><p>需要「${LN[I.tier]}」才能接取救助任務。<br>你已通報專業救援人員${f?'，聲望 +1':''}。</p></div>`);return}rs1()}
+function rs1(){const I=G.inj;openM(`<div style="text-align:center"><div style="font-size:60px">${I.e}</div><h3>① 觀察${I.n}</h3><p>牠被廢棄漁線纏住，游動困難、呼吸急促。</p><button class="btn" onclick="rs2()">下一步</button></div>`,1)}
+function rs2(){openM(`<div style="text-align:center"><h3>② 初步協助</h3><p>該使用哪個工具？</p>${[['✂️ 安全剪刀',1],['🪨 用力拉扯',0],['🔥 打火機燒斷',0]].map(a=>`<button class="btn" style="display:block;margin:6px auto" onclick="${a[1]?'rs3()':"toast('❌ 會傷害牠，再想想')"}">${a[0]}</button>`).join('')}</div>`,1)}
+function rs3(){openM(`<div style="text-align:center"><h3>③ 通知專業救援</h3><p>剪斷漁線後，立刻聯絡海巡與獸醫。</p><button class="btn" onclick="rsDone()">📞 通知救援人員</button></div>`,1)}
+function rsDone(){const I=G.inj,t=I.tier;I.d=1;S.money+=2000*t;S.rep+=3*t;addXp(30*t);S.resc++;see(I.n,2);qp('f');save();hud();openM(`<div style="text-align:center"><div style="font-size:60px">💖</div><h3>救助成功！</h3><p>${I.n}獲救了。<br>$${2000*t}、聲望 +${3*t}、經驗 +${30*t}、圖鑑已記錄</p></div>`)}
+const rescueInfoM=()=>openM(npcH('rsq')+`<h3>🐢 海洋生物救助</h3><p>目前證照：${LN[S.lic]||'無'}<br>已完成救助：${S.resc} 次</p><p>出海時留意畫面中的 🆘 受傷生物，靠近按 E。沒證照也能通報專業人員（聲望 +1）。</p><button class="btn" onclick="licM()">🎓 前往考證照</button>`);
+const QB=[['海龜誤食塑膠袋，是因為把它當成什麼？',['水母','珊瑚','岩石'],0],['下列何者屬於哺乳類？',['鯨鯊','海豚','小丑魚'],1],['發現擱淺的鯨豚，正確做法是？',['推回海裡','立即通報專業單位','拍照後離開'],1],['廢棄漁網對生物的主要危害是？',['提供棲地','纏繞與窒息','增加氧氣'],1],['鯨鯊是什麼動物？',['魚類','哺乳類','甲殼類'],0],['珊瑚白化的主要原因之一是？',['水溫過高','魚太多','月亮太亮'],0],['淨灘時玻璃瓶應放哪一類？',['玻璃類','塑膠類','一般垃圾'],0],['小丑魚與海葵的關係是？',['互利共生','互相捕食','毫無關係'],0],['微塑膠指的是？',['小於5毫米的塑膠碎片','很大的塑膠','塑膠玩具'],0],['救助纏網生物的第一步是？',['觀察並確認安全','大力拉扯','帶回家'],0],['海龜通常在哪裡產卵？',['沙灘','深海','珊瑚頂端'],0],['下列哪項最能保護海洋？',['減少一次性塑膠','多丟垃圾','隨意餵食野生動物'],0]];
+function licM(){openM('<h3>🎓 救助證照</h3>'+[1,2,3].map(l=>`<div class="row"><div class="g"><b>${LN[l]}</b><small>考試費 ${fm(LF[l])}・${['小型魚類、小海龜','海豚、海豹','鯨魚、鯨鯊'][l-1]}救助・80分通過${l>1?'・需'+LN[l-1]:''}</small></div>${S.lic>=l?'✅':`<button class="btn" onclick="exam(${l})">應考</button>`}</div>`).join(''))}
+function exam(l){if(S.lic!=l-1){toast('需先取得'+LN[l-1]);return}if(S.money<LF[l]){toast('金錢不足！');return}S.money-=LF[l];save();hud();EX={l,q:[...QB.keys()].sort(()=>Math.random()-.5).slice(0,5)};
+openM(`<h3>📝 ${LN[l]}考試</h3>`+EX.q.map((qi,i)=>`<p><b>${i+1}. ${QB[qi][0]}</b><br>${QB[qi][1].map((o,j)=>`<label><input type=radio name=q${i} value=${j}> ${o}</label>`).join('<br>')}</p>`).join('')+'<button class="btn" onclick="grade()">交卷</button>',1)}
+function grade(){let ok=0;EX.q.forEach((qi,i)=>{const r=document.querySelector(`input[name=q${i}]:checked`);if(r&&+r.value==QB[qi][2])ok++});const sc=ok*20,p=sc>=80;if(p)S.lic=EX.l;save();openM(`<div style="text-align:center"><div style="font-size:60px">${p?'🎓':'📚'}</div><h3>${sc} 分：${p?'通過！取得'+LN[EX.l]:'未通過'}</h3><p>${p?'現在可以接取對應的救助任務了。':'需 80 分通過，可重新支付考試費再考。'}</p></div>`)}
+const GA=[['小丑魚','🐠',0,0],['翻車魚','🐡',0,0],['海龜','🐢',0,1],['鮟鱇魚','🐟',0,1],['海豚','🐬',0,2],['鯨魚','🐋',0,3],['鯨鯊','🦈',0,4],['珊瑚船','🛶',1,1],['海豚船','🚤',1,2],['海盜船','🏴‍☠️',1,2],['鯨魚船','🚢',1,3],['極光船','🌌',1,4],['珊瑚造景','🪸',2,0],['珍珠燈','🫧',2,1],['水母燈','🪼',2,2],['海底花園','🌺',2,2],['海底玻璃屋','🏠',2,3],['彩色潛水服','🩱',3,0],['特殊帽子','🎩',3,1],['潛水面罩','🥽',3,1],['特殊背包','🎒',3,2]],GS=['海洋生物','船隻外觀','基地裝飾','潛水員造型'],GR=['普通','稀有','史詩','傳說','神話'],GC=[0,2,3,4,5];
+function gachaM(){openM(`<div style="text-align:center">${pic('u:gacha','',88)}</div><h3>🎰 扭蛋機</h3><p>🎫券 ${S.tk}・💎碎片 ${S.sh}<br><small>普通55%・稀有25%・史詩13%・傳說6%・神話1%｜每抽 $5,000（優先用券）</small></p><button class="btn" onclick="pull(1)">單抽</button> <button class="btn" onclick="pull(10)">十連抽</button>`+GS.map((n,k)=>`<p><b>${n}</b><br>${GA.map((a,i)=>a[2]==k?(S.gc[i]?`<span style="font-size:24px">${a[1]}</span><small>${a[0]}×${S.gc[i]} </small>`:'<span style="font-size:24px;opacity:.4">❓</span>'):'').join('')}</p>`).join(''))}
+function pull(n){const tk=Math.min(S.tk,n),need=(n-tk)*5000;if(S.money<need){toast('金錢或扭蛋券不足');return}S.tk-=tk;S.money-=need;const res=[];for(let i=0;i<n;i++){const x=Math.random()*100,r=x<55?0:x<80?1:x<93?2:x<99?3:4,L=GA.map((a,j)=>a[3]==r?j:-1).filter(j=>j>=0),id=L[Math.random()*L.length|0],d=S.gc[id]>0;S.gc[id]=(S.gc[id]||0)+1;if(d)S.sh+=(r+1)*5;else if(GA[id][2]==0)see(GA[id][0]);res.push([id,d])}save();hud();
+openM('<div style="text-align:center"><div style="animation:sh .3s infinite;display:inline-block">'+pic('u:gacha','',96)+'</div><p>轉動中⋯</p></div>',1);setTimeout(()=>openM('<h3>🎉 抽獎結果</h3><div class="cg">'+res.map(([id,d])=>{const a=GA[id],c=RC[GC[a[3]]];return`<div class="gl" style="--c:${c};border:2px solid ${c}">${pic(a[2]==0?'c:'+a[0]:'g'+id,a[1],52)}<b>${a[0]}</b><br><small style="color:${c}">${GR[a[3]]}${d?'・碎片+'+(a[3]+1)*5:'・NEW'}</small></div>`}).join('')+'</div><button class="btn" style="margin-top:8px" onclick="gachaM()">返回</button>'),1300)}
+const CD=[['沙丁魚','🐟',0,'成群游動，吃浮游生物','各海域'],['熱帶魚','🐠',0,'棲息珊瑚礁縫隙','珊瑚礁'],['河豚','🐡',1,'受驚會鼓起身體','各海域'],['蝦','🦐',0,'海底清道夫','珊瑚礁'],['魷魚','🦑',1,'夜行性會噴墨','深藍海域'],['章魚','🐙',2,'聰明擅長偽裝','深海'],['企鵝','🐧',2,'潛水捕食','極地'],['海豹','🦭',2,'冷水域以魚為食','極地'],['海龜','🐢',2,'會誤食塑膠袋','各海域'],['海豚','🐬',3,'高智商群居','各海域'],['鯨魚','🐋',4,'濾食的巨獸','各海域'],['鯨鯊','🦈',4,'最大的魚類','各海域'],['小丑魚','🐠',0,'與海葵共生','珊瑚礁'],['翻車魚','🐡',1,'愛曬太陽','各海域'],['鮟鱇魚','🐟',2,'深海頭燈釣魚','深海'],['斑海豹','🦭',5,'新手灣專屬','新手灣'],['皇帝神仙魚','🐠',5,'珊瑚礁專屬','珊瑚礁'],['藍鯨寶寶','🐳',5,'深藍專屬','深藍海域'],['巨型章魚','🐙',5,'深海專屬','深海'],['皇帝企鵝','🐧',5,'極地專屬','極地']];
+function cdexM(){openM(`<h3>🐠 海洋生物圖鑑 ${CD.filter(c=>S.cs[c[0]]).length}/${CD.length}</h3><div class="cg">${CD.map(c=>{const v=S.cs[c[0]];return v?`<div>${pic('c:'+c[0],c[1],46)}<b>${c[0]}</b><br>${rb(c[2])}<br><small>${c[3]}<br>${c[4]}<br>${v>1?'🩺已救助':'👀已發現'}</small></div>`:`<div>${pic('c:'+c[0],c[1],46,'filter:grayscale(1) brightness(0)')}<b>？？？</b><br><small>尚未發現</small></div>`}).join('')}</div>`)}
+const RSC=[['♻️','回收技術','出售價格 +15%',30000],['🧪','清潔科技','清潔貢獻 +25%',60000],['🫧','生態監測','氧氣時間 +20 秒',100000]];
+function researchM(){openM(npcH('res')+'<h3>🔬 海洋研究中心</h3>'+RSC.map((r,i)=>`<div class="row"><span style="font-size:28px">${r[0]}</span><div class="g"><b>${r[1]}</b><small>${r[2]}・完成研究聲望 +10</small></div>${S.rs[i]?'✅':`<button class="btn" onclick="doRs(${i})">${fm(r[3])}</button>`}</div>`).join(''))}
+function doRs(i){if(S.money<RSC[i][3]){toast('金錢不足！');return}S.money-=RSC[i][3];S.rs[i]=1;S.rep+=10;save();hud();researchM()}
+const BC_=['一般垃圾','塑膠類','可回收','玻璃類','特殊廢棄物'],BCL=['#8d8d8d','#3d8bff','#4cc36b','#26c6da','#ff7043'],BI=[['菸蒂','🚬',0],['衛生紙','🧻',0],['塑膠袋','🛍️',1],['吸管','🥤',1],['寶特瓶','🍼',1],['鋁罐','🥫',2],['紙盒','📦',2],['報紙','📰',2],['玻璃瓶','🍾',3],['酒杯','🥂',3],['電池','🔋',4],['針筒','💉',4]],BX=i=>(i+.5)*W/5;
+function startBeach(){closeM();BE={t:60,x:W/2,y:H*.6,it:[],c:null,ok:0,bad:0,tot:18,sc:0};for(let i=0;i<18;i++)BE.it.push({b:BI[Math.random()*12|0],x:R(40,W-40),y:R(170,H-150)});setMode('beach');toast('🏖️ 60 秒內：E 撿起，走到上方正確回收區再按 E')}
+function bUpd(dt){const b=BE;if(b.pause)return;b.t-=dt;if(b.t<=0){endBeach();return}let ix=(K.arrowright||K.d?1:0)-(K.arrowleft||K.a?1:0)+jx,iy=(K.arrowdown||K.s?1:0)-(K.arrowup||K.w?1:0)+jy;const m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m}b.x=Math.max(20,Math.min(W-20,b.x+ix*210*dt));b.y=Math.max(60,Math.min(H-20,b.y+iy*210*dt))}
+function bAct(){const b=BE;if(!b||b.pause)return;if(b.c){let k=-1;for(let i=0;i<5;i++)if(Math.abs(b.x-BX(i))<W/10&&b.y<160)k=i;if(k<0){toast('請走到上方的回收區');return}if(k==b.c.b[2]){b.ok++;b.sc+=10;toast('✅ 分類正確 +10')}else{b.bad++;b.sc-=5;toast('❌ 錯誤 -5（應為'+BC_[b.c.b[2]]+'）')}b.c=null;if(b.ok+b.bad>=b.tot)endBeach();return}
+let bi=-1,bd=60;b.it.forEach((o,i)=>{const d=Math.hypot(o.x-b.x,o.y-b.y);if(d<bd){bd=d;bi=i}});if(bi<0){toast('附近沒有垃圾');return}b.c=b.it.splice(bi,1)[0];b.picks++;if(b.ev&&b.picks==b.evAt){bEvent();return}if(Math.random()<.12){const h=[['🍾','漂流瓶'],['🐚','貝殼'],['🪙','古老硬幣'],['🧩','收藏碎片']][Math.random()*4|0];if(h[1]=='收藏碎片')S.sh++;else S.sp[h[1]]=(S.sp[h[1]]||0)+1;toast(`✨ 發現 ${h[0]}${h[1]}！已放入背包`)}}
+function endBeach(){const b=BE;if(!b)return;BE=null;const r=b.ok/b.tot*100,gi=r>=90?0:r>=75?1:r>=50?2:r>=30?3:4,RW=[[8000,10],[5000,6],[3000,3],[1500,1],[500,0]][gi],m=Math.max(0,RW[0]-b.bad*100);S.money+=m;S.rep+=RW[1];S.bt++;addXp(20);qp('h');setMode('harbor');save();hud();openM(`<div style="text-align:center"><div style="font-size:60px">${'SABCD'[gi]}</div><h3>淨灘評價</h3><p>清潔率 ${r.toFixed(0)}%・正確 ${b.ok}・錯誤 ${b.bad}<br>獲得 ${fm(m)}、聲望 +${RW[1]}</p></div>`)}
+function drawBeach(t){const b=BE,s=g.createLinearGradient(0,0,0,H);s.addColorStop(0,BL[b.loc||0][3]);s.addColorStop(1,'#e2bd6c');g.fillStyle=s;g.fillRect(0,0,W,H);g.fillStyle='#4fc3e8';g.fillRect(0,0,W,50);g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();for(let x=0;x<=W;x+=10){const y=50+Math.sin(x/25+t*2)*4;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+for(let i=0;i<5;i++){g.fillStyle=BCL[i];g.fillRect(BX(i)-W/10+4,70,W/5-8,70);g.fillStyle='#fff';g.font='bold 12px system-ui';g.textAlign='center';g.fillText(BC_[i],BX(i),128);em(BX(i),96,24,'♻️')}
+b.it.forEach(o=>emg(BK[o.b[0]]||'',o.x,o.y+Math.sin(t*2+o.x)*2,38,o.b[1]));emg('pd',b.x,b.y,50,'🧑');if(b.c){emg(BK[b.c.b[0]]||'',b.x,b.y-40,34,b.c.b[1]);g.fillStyle='#073b5c';g.font='bold 12px system-ui';g.fillText('攜帶：'+b.c.b[0],b.x,b.y-58)}}
+
+// ===== 第二階段 =====
+const RLN=['海洋新手','海洋志工','海洋清潔員','海洋探索者','海洋保育員','海洋研究員','海洋守護者','海洋專家','海洋大師','傳奇守護者'],RTH=[0,10,30,60,100,160,240,340,480,650],RLR=[0,[1000,0,1,''],[2000,1,1,'p1'],[4000,2,1,'lv3'],[6000,3,2,'k1'],[10000,5,2,'lv5'],[15000,8,3,'t3'],[25000,10,3,'sf2'],[40000,15,4,'lv8'],[80000,30,5,'sk1']];
+const lvIdx=()=>{let l=0;RTH.forEach((t,i)=>{if(S.rep>=t)l=i});return l},sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),RCOL=r=>RC[[0,2,3,4,5][r]];
+const IT=[['bed','海風單人床','🛏️','f','f',0,84,56,0],['desk','貝殼書桌','💻','f','f',0,64,52,0],['chair','藤編椅','🪑','f','f',0,48,52,0],['rug','藍色地毯','🟦','f','r',0,120,50,0],['win','海景窗戶','🪟','f','w',0,64,64,0],['wd','衣櫃','🚪','f','f',0,60,84,3000],['bk','書架','📚','f','f',0,60,76,2500],['lp','檯燈','💡','f','f',0,40,50,1500],['cab','裝飾櫃','🗄️','f','f',0,62,66,4000],['pic','海洋掛畫','🖼️','f','w',0,56,50,2000],['pl','盆栽','🪴','f','f',0,44,56,1200],['sofa','沙發','🛋️','f','f',1,90,56,6000,2],
+['sp_gw','貢丸造型抱枕','🍡','f','f',2,44,44,0],['sp_mf','米粉造型擺飾','🍜','f','f',2,44,44,0],['sp_tm','珍珠奶茶裝飾','🧋','f','f',2,40,52,0],['sp_mg','台灣紀念磁鐵','🧲','f','w',2,40,40,0],['sp_md','地方特色小模型','🏯','f','f',2,52,52,0],['sp_dl','海洋造型玩偶','🧸','f','f',2,44,48,0],['sp_bt','漂流瓶展示架','🍾','f','f',2,44,52,0],['q_tr','知識大師獎盃','🏅','f','f',3,44,52,0],
+['lv3','浮標小燈','🏮','f','f',1,40,50,0],['lv5','迷你水族缸','🐠','f','f',2,56,52,0],['lv8','守護者獎盃','🏆','f','f',3,44,52,0],
+['sf1','海星地毯','⭐','f','r',1,100,50,0],['sf2','水母夜燈','🪼','f','f',2,44,56,0],['sf3','鯨魚模型','🐋','f','f',3,84,56,0],['sf4','神話龍宮','🏰','f','f',4,96,90,0],['sw1','珊瑚盆景','🪸','f','f',1,48,52,0],['sw2','貝殼燈','🐚','f','f',1,40,44,0],['sw3','海豚擺飾','🐬','f','f',2,48,48,0],['sw4','潛水艇模型','🛟','f','f',2,60,44,0],['sw5','極光掛畫','🌌','f','w',2,60,50,0],['sw6','海龜抱枕','🐢','f','f',1,48,44,0],
+['h0','短髮','🧑','c','hair',0,0,0,0],['h1','紅髮','🧑‍🦰','c','hair',0,0,0,800],['h2','捲髮','🧑‍🦱','c','hair',0,0,0,800],['h3','白髮','🧑‍🦳','c','hair',1,0,0,1500],['h4','長髮','👩','c','hair',0,0,0,1000],['t0','白T恤','👕','c','top',0,0,0,0],['t1','潛水服','🩱','c','top',0,0,0,2000],['t2','反光背心','🦺','c','top',0,0,0,2500],['t3','研究白袍','🥼','c','top',1,0,0,4000,2],['b0','牛仔褲','👖','c','bottom',0,0,0,0],['b1','短褲','🩳','c','bottom',0,0,0,1500],['b2','海浪長裙','👗','c','bottom',0,0,0,2000],['s0','運動鞋','👟','c','shoes',0,0,0,0],['s1','登山靴','🥾','c','shoes',0,0,0,1800],['s2','夾腳拖','🩴','c','shoes',0,0,0,1200],['p1','棒球帽','🧢','c','hat',0,0,0,1000],['p2','遮陽帽','👒','c','hat',0,0,0,1500],['p3','安全帽','⛑️','c','hat',0,0,0,2200],['a1','太陽眼鏡','🕶️','c','acc',0,0,0,1800],['a2','貝殼項鍊','📿','c','acc',0,0,0,2500],['bg1','小背包','🎒','c','bag',0,0,0,2000],['sc1','海盜帽','🏴‍☠️','c','hat',1,0,0,0],['sc2','潛水員制服','🥋','c','top',3,0,0,0],['sc3','皇冠','👑','c','hat',4,0,0,0],
+['k1','小鴨船','🦆','k','',1,0,0,8000],['k2','海洋帆船','⛵','k','',2,0,0,30000,3],['sk1','極光方舟','🛸','k','',3,0,0,0],['tt1','碎片收藏家','','t','',2,0,0,0],['tt2','愛海達人','','t','',0,0,0,5000]];
+['海星抱枕'].length;
+GA.forEach((a,i)=>{if(a[2]>0)IT.push(['g'+i,a[0],a[1],a[2]==1?'k':a[2]==2?'f':'c',a[2]==2?'f':['top','hat','acc','bag'][i-17],a[3],56,56,0])});
+for(let z=0;z<5;z++)IT.push(['rz'+z,Z[z][0]+'復育紀念像',['🗿','🪸','🐚','🔱','🧊'][z],'f','f',3,50,58,0]);
+const ITM=Object.fromEntries(IT.map(a=>[a[0],a])),RPR=[0,20,50,100,200];
+function migrate(){if(S.ver>=2)return;GA.forEach((a,i)=>{if(a[2]>0&&S.gc[i]>0)S.own['g'+i]=1});['bed','desk','chair','rug','win','h0','t0','b0','s0'].forEach(k=>S.own[k]=1);if(!S.room.length)S.room=[{id:'win',x:60,y:30},{id:'bed',x:420,y:170},{id:'desk',x:40,y:170},{id:'chair',x:120,y:220},{id:'rug',x:240,y:270}];S.ver=2;save()}
+function matDrop(r){if(Math.random()<.25){const k=r<2?'再生塑膠':'金屬零件';S.mat[k]=(S.mat[k]||0)+1}}
+const av=(s)=>{const g=k=>S.eqp[k]&&ITM[S.eqp[k]]?ITM[S.eqp[k]][2]:'';return`<div style="text-align:center;font-size:${s}px;line-height:1.05">${g('hat')||'&nbsp;'}<br>${g('hair')||'🧑'}${g('acc')}${g('bag')}<br>${g('top')}<br>${g('bottom')}<br>${g('shoes')}</div>`};
+function hud(){let h=`<span class=chip>${ITM[S.eqp.hair]?ITM[S.eqp.hair][2]:'🧑'} Lv.${S.lv}</span><span class=chip>💰${fm(S.money)}</span><span class=chip style="pointer-events:auto" onclick="repM()">🌊${S.title||RLN[lvIdx()]}・${S.rep}</span>`;
+if(mode=='harbor')h+=`<span class=chip>💎${S.sh} 🎫${S.tk}</span><span class=chip>${B[S.boat][0]}${B[S.boat][1]}</span>`;else if(G)h+=`<span class=chip>🫧${Math.ceil(G.oxy)}秒</span><span class=chip>🎒${bag()}/${cap()}</span><span class=chip>✨${Z[G.z][0]} ${S.clean[G.z].toFixed(1)}%</span>`;
+if(mode=='beach'&&BE)h+=`<span class=chip>⏱${Math.ceil(BE.t)}秒</span><span class=chip>✅${BE.ok}/${BE.tot}</span><span class=chip>分數 ${BE.sc}</span>`;$('hud').innerHTML=h}
+function setMode(m){mode=m;$('sl').style.display=$('sr').style.display=m=='harbor'?'flex':'none';$('dui').style.display=m!='harbor'?'block':'none';$('bb').textContent=m=='beach'?'結束':'返回船隻';hud()}
+function openM(h,nob){$('mb').innerHTML=h+(nob?'':'<div style="text-align:center;margin-top:10px"><button class="btn" onclick="closeM()">關閉</button></div>');$('m').style.display='flex';if(G)G.pause=true;if(BE)BE.pause=true}
+function closeM(){$('m').style.display='none';if(G)G.pause=false;if(BE)BE.pause=false}
+const SB=a=>a.map(m=>`<button class="mb" onclick="${m[2]}"><b>${m[0]}</b>${m[1]}</button>`).join('');
+$('sl').innerHTML=SB([['🗺️','地圖','mapM()'],['🎒','背包','bagM()'],['📖','圖鑑','dexM(0)'],['➕','更多','moreM()']]);$('sr').innerHTML=SB([['🛒','商店','shopM(0)'],['🎰','扭蛋','gachaM()'],['🏠','房間','roomM()'],['🍾','漂流瓶','bottlesM()'],['🩺','救助中心','rescueInfoM()'],['🧠','問答','quizM()']]);
+cv.onpointerdown=e=>{if(mode!='harbor'||$('m').style.display=='flex')return;const hz=H*.34;if(Math.hypot(e.clientX-W/2,e.clientY-hz)<60){mapM();return}BT.forEach(b=>{if(Math.hypot(e.clientX-b[0],e.clientY-b[1])<36)bottleM(b[2])})};
+function moreM(){openM('<h3>➕ 更多</h3>'+[['👕','角色換裝','charM()'],['💎','碎片商店','shardM()'],['🔬','研究中心','researchM()'],['🎓','救助證照','licM()'],['🏖️','海灘淨灘','beachM()'],['⚙️','設定','setM()']].map(m=>`<button class="btn" style="margin:4px" onclick="${m[2]}">${m[0]} ${m[1]}</button>`).join(''))}
+// --- 地圖 ---
+const ZI=['溫和的淺灣，是新手練習清潔的好地方，垃圾以塑膠製品居多。','色彩繽紛的珊瑚礁，需要小心別碰撞珊瑚。','深邃的藍色海域，光線漸暗，稀有垃圾變多。','幾乎沒有陽光的深海，需要照明燈，藏有沉船遺物。','冰冷的極地海域，漂浮著罕見的神祕遺物。'];
+function mapM(){const P=[[22,80],[68,72],[30,56],[68,40],[40,20]],C=['#7be3f2','#6df0d8','#4fa0f0','#8aa8e0','#e6f8ff'];
+openM(`<h3>🗺️ 海洋世界地圖</h3><div style="position:relative;height:min(52vh,340px);border:4px solid #1f3b57;background:repeating-linear-gradient(0deg,#4ea5d9 0 8px,#58b0e0 8px 16px);overflow:hidden"><div style="position:absolute;left:3%;top:20%;font-size:28px;color:#fff">🏝️<small style="display:block;font-size:11px">港口</small></div><button class="zn" style="left:9%;top:52%" onclick="beachM()">🏖️<small>海灘</small></button>`+Z.map((z,i)=>`<button class="zn" style="left:${P[i][0]}%;top:${P[i][1]}%;" onclick="zoneInfo(${i})">${pic('z'+i,'',46,S.zones[i]?'':'filter:grayscale(1) brightness(.7)')}<small>${S.zones[i]?'':'🔒 '}${z[0]}</small></button>`).join('')+'</div><small>點擊海域查看資訊；也可以在港口直接點擊船隻開啟地圖。</small>')}
+function zoneM(){mapM()}
+function zoneInfo(i){const z=Z[i],ok=S.zones[i],tr=z[3].map((w,r)=>w>0?RN[r]:'').filter(x=>x).join('、'),sp=z[4].map(e=>E2N[e]),se=sp.filter(n=>S.cs[n]).length;
+openM(`<h3>${z[0]}${ok?'':' 🔒'}</h3><p>${ZI[i]}</p><p>🗑️ 垃圾稀有度：${tr}<br>🐟 生物：${sp.join('、')}；清潔度提升後出現海龜、海豚、鯨魚<br>✨ 清潔度 ${S.clean[i].toFixed(1)}%・已發現 ${se}/${sp.length}</p><div class="bar"><i style="width:${S.clean[i]}%"></i></div>`+(ok?`<p><button class="btn" onclick="startDive(${i})">🚤 進入海域</button></p>`:`<p>🔒 解鎖：${fm(z[1])}・需「${B[z[2]][1]}」以上${i==3?'・照明燈 Lv.3':''}</p><button class="btn" onclick="unlockZ(${i});zoneInfo(${i})">解鎖</button>`))}
+// --- 背包 ---
+function bagM(t=0){const tb=['海洋垃圾','特殊物品','材料','收藏碎片'];let b='';
+if(t==0){const ids=Object.keys(S.inv).filter(i=>S.inv[i]>0);b=`<div class="bar"><i style="width:${bag()/cap()*100}%"></i></div><small>${bag()}/${cap()}</small>`+(ids.map(i=>`<div class="row">${pic('t'+i,T[i][3],34)}<div class="g">${T[i][0]} ${rb(T[i][1])}<small>${IMP[T[i][1]]}</small></div>×${S.inv[i]}</div>`).join('')||'<p>目前沒有垃圾</p>')+'<button class="btn" onclick="sellM()">前往回收中心</button>'}
+if(t==1)b=Object.entries(S.sp).filter(a=>a[1]>0).map(a=>`<div class="row"><div class="g">${a[0]}<small>海灘探索取得的特殊物品，可用於任務</small></div>×${a[1]}</div>`).join('')||'<p>尚無特殊物品（淨灘時可能發現漂流瓶、貝殼、古老硬幣）</p>';
+if(t==2)b=Object.entries(S.mat).filter(a=>a[1]>0).map(a=>`<div class="row"><div class="g">${a[0]}<small>出售單價 $${a[0]=='再生塑膠'?40:120}</small></div>×${a[1]}</div>`).join('')+'<button class="btn" onclick="sellMat()">全部出售材料</button>';
+if(t==3)b=`<p style="font-size:22px">💎 ${S.sh} 收藏碎片</p><small>用於碎片商店兌換稀有物品。</small>`;
+openM('<h3>🎒 背包</h3>'+tb.map((n,i)=>`<button class="btn" style="margin:2px;${i==t?'':'opacity:.55'}" onclick="bagM(${i})">${n}</button>`).join('')+b)}
+function sellMat(){let v=0;for(const k in S.mat){v+=S.mat[k]*(k=='再生塑膠'?40:120);S.mat[k]=0}S.money+=v;save();hud();toast('💰 材料出售 '+fm(v));bagM(2)}
+// --- 商店 ---
+function boatM(){shopM(0)}function eqM(){shopM(1)}
+function shopM(t=0){const tb=['船隻','裝備','家具','服裝','特殊道具','收藏品'];let b='';const row=(a,fn)=>`<div class="row"><span style="font-size:28px">${a[2]||'🏷️'}</span><div class="g"><b>${a[1]}</b><small>${a[3]||''}</small></div>${fn}</div>`;
+const it=(ty)=>IT.filter(a=>a[3]==ty&&a[8]>0).map(a=>row([0,a[1],a[2],(ty=='f'?'房間家具':ty=='c'?'人物服裝・'+a[4]:ty=='k'?'船隻外觀':'稱號')+(a[9]?'・需'+RLN[a[9]]:'')],S.own[a[0]]?'<b>已擁有</b>':`<button class="btn" onclick="buyIt('${a[0]}',${t})">${fm(a[8])}</button>`)).join('');
+if(t==0)b=B.map((x,i)=>`<div class="row"><span style="font-size:30px">${x[0]}</span><div class="g"><b>${x[1]}</b><small>速度×${x[3]}・容量 ${x[4]}・探索範圍 +${x[5]}</small></div>${S.boats[i]?(S.boat==i?'<b>使用中</b>':`<button class="btn" onclick="useBoat(${i})">裝備</button>`):`<button class="btn" onclick="buyBoat(${i})">${fm(x[2])}</button>`}</div>`).join('');
+if(t==1)b=EQ.map((e,i)=>{const l=S.eq[i];return`<div class="row"><span style="font-size:28px">${e[0]}</span><div class="g"><b>${e[1]} Lv.${l}</b><small>${ED[i](l)}${l<10?' → '+ED[i](l+1):''}</small></div>${l<10?`<button class="btn" onclick="upEq(${i})">${fm(ecost(i))}</button>`:'<b>MAX</b>'}</div>`}).join('');
+if(t==2)b=it('f');if(t==3)b=it('c');
+if(t==4)b=[['🫧','氧氣補給罐','下次出海氧氣 +30 秒',800,0],['🎒','擴容袋','下次出海背包 +10',1500,1]].map(a=>row(a,`<button class="btn" onclick="buyCn(${a[4]},${a[3]})">${fm(a[3])}</button>`)+'').join('')+`<small>持有：氧氣罐 ${S.cn[0]}・擴容袋 ${S.cn[1]}</small>`;
+if(t==5)b=it('k')+it('t');
+openM(npcH('shop')+'<h3>🛒 商店</h3><div>'+tb.map((n,i)=>`<button class="btn" style="margin:2px;${i==t?'':'opacity:.55'}" onclick="shopM(${i})">${n}</button>`).join('')+'</div>'+b)}
+function buyIt(id,t){const a=ITM[id];if(S.own[id])return;if(a[9]&&lvIdx()<a[9]){toast('需要聲望等級：'+RLN[a[9]]);return}if(S.money<a[8]){toast('金錢不足！');return}S.money-=a[8];S.own[id]=1;save();hud();shopM(t);toast('🎉 購入 '+a[1])}
+function buyCn(i,p){if(S.money<p){toast('金錢不足！');return}S.money-=p;S.cn[i]++;save();hud();shopM(4)}
+// --- 角色 ---
+const SLOTS=[['hair','髮型'],['top','上衣'],['bottom','褲裙'],['shoes','鞋子'],['hat','帽子'],['bag','背包'],['acc','配件']];
+function equip(sl,id){if(sl=='skin')S.skin=S.skin==id?'':id;else if(sl=='title')S.title=S.title==ITM[id][1]?'':ITM[id][1];else S.eqp[sl]=(S.eqp[sl]==id&&'hat bag acc'.includes(sl))?'':id;save();hud();charM()}
+function charM(){const bt=(sl,a,on)=>`<button class="btn" style="margin:2px;padding:4px 8px;${on?'':'opacity:.6'}" onclick="equip('${sl}','${a[0]}')">${a[2]||'🏷️'}${a[1]}</button>`;
+openM(`<h3>👕 角色換裝</h3><div style="text-align:center">${av(46)}</div>`+SLOTS.map(([sl,n])=>`<p><b>${n}</b><br>${IT.filter(a=>a[3]=='c'&&a[4]==sl&&S.own[a[0]]).map(a=>bt(sl,a,S.eqp[sl]==a[0])).join('')||'無'}</p>`).join('')+`<p><b>船隻外觀</b><br>${IT.filter(a=>a[3]=='k'&&S.own[a[0]]).map(a=>bt('skin',a,S.skin==a[0])).join('')||'無'}</p><p><b>稱號</b><br>${IT.filter(a=>a[3]=='t'&&S.own[a[0]]).map(a=>bt('title',a,S.title==a[1])).join('')||'無'}</p>`)}
+// --- 房間 ---
+let RM={sc:1,sel:-1},RD=null;
+function roomM(){const sc=Math.min(1,W*.86/640,H*.5/360);RM={sc,sel:-1};openM(`<h3>🏠 我的房間</h3><div id="rw" style="position:relative;width:${640*sc}px;height:${360*sc}px;margin:auto;touch-action:none;overflow:hidden;border-radius:12px"><div id="rm" style="position:absolute;left:0;top:0;width:640px;height:360px;transform:scale(${sc});transform-origin:0 0;background:linear-gradient(#fff3d6 0 62%,#7cc4e8 62%)"></div></div><div id="rp"></div>`);rdraw()}
+function rdraw(){const m=$('rm');if(!m)return;m.innerHTML=S.room.map((r,i)=>{const a=ITM[r.id];return`<div class="it" id="ri${i}" onpointerdown="rdown(event,${i})" style="left:${r.x}px;top:${r.y}px;width:${a[6]}px;height:${a[7]}px;font-size:${Math.min(a[6],a[7])*.85}px;${RM.sel==i?'outline:2px dashed #13c4c9;':''}">${a[2]}</div>`}).join('')+`<div style="position:absolute;left:330px;top:190px;pointer-events:none">${av(34)}</div>`;
+const un=IT.filter(a=>a[3]=='f'&&S.own[a[0]]&&!S.room.some(r=>r.id==a[0]));$('rp').innerHTML=(RM.sel>=0?`<p>已選：${ITM[S.room[RM.sel].id][1]} <button class="btn" onclick="rdel()">🗑️ 移除</button></p>`:'<small>拖曳家具移動，點擊選取。位置自動儲存。</small>')+`<p><b>收納中的家具</b><br>${un.map(a=>`<button class="btn" style="margin:2px;padding:4px 8px" onclick="rput('${a[0]}')">${a[2]}${a[1]}</button>`).join('')||'無'}</p>`}
+function rcl(r){const a=ITM[r.id],l=a[4];r.x=Math.max(0,Math.min(640-a[6],r.x));r.y=Math.max(l=='w'?8:l=='r'?250:150,Math.min(l=='w'?150:360-a[7],r.y))}
+function rbad(i){const r=S.room[i],a=ITM[r.id];return S.room.some((o,j)=>{const b=ITM[o.id];return j!=i&&b[4]==a[4]&&r.x<o.x+b[6]&&r.x+a[6]>o.x&&r.y<o.y+b[7]&&r.y+a[7]>o.y})}
+function rdown(e,i){e.preventDefault();const q=$('rw').getBoundingClientRect(),r=S.room[i];RM.sel=i;RD={i,ox:(e.clientX-q.left)/RM.sc-r.x,oy:(e.clientY-q.top)/RM.sc-r.y,sx:r.x,sy:r.y,q};rdraw()}
+addEventListener('pointermove',e=>{if(!RD)return;const r=S.room[RD.i];r.x=(e.clientX-RD.q.left)/RM.sc-RD.ox;r.y=(e.clientY-RD.q.top)/RM.sc-RD.oy;rcl(r);const d=$('ri'+RD.i);if(d){d.style.left=r.x+'px';d.style.top=r.y+'px'}});
+addEventListener('pointerup',()=>{if(!RD)return;const r=S.room[RD.i];if(rbad(RD.i)){r.x=RD.sx;r.y=RD.sy;toast('家具不能重疊')}RD=null;save();rdraw()});
+function rput(id){const a=ITM[id],l=a[4],y0=l=='w'?20:l=='r'?260:200;for(let y=y0;y<=360;y+=30)for(let x=10;x<=640-a[6];x+=30){const r={id,x,y};rcl(r);S.room.push(r);if(!rbad(S.room.length-1)){RM.sel=S.room.length-1;save();rdraw();return}S.room.pop()}toast('房間空間不足')}
+function rdel(){S.room.splice(RM.sel,1);RM.sel=-1;save();rdraw()}
+// --- 圖鑑 ---
+const CX=[['浮游生物','過度捕撈','沙丁魚群會聚成「魚球」躲避天敵'],['藻類與小型無脊椎動物','珊瑚礁破壞','許多熱帶魚依賴珊瑚礁生活'],['藻類、貝類與小型無脊椎動物','棲地破壞','受驚會吞水膨脹，多數含毒素'],['有機碎屑與藻類','水質污染','是海底的清潔工'],['魚類與甲殼類','過度捕撈','能噴墨並改變體色'],['螃蟹與貝類','棲地破壞','能鑽過極小的縫隙'],['魚類與磷蝦','暖化導致獵物減少','羽毛防水保暖'],['魚類與魷魚','暖化與漁網混獲','皮下脂肪保暖'],['海草與水母（種類而異）','誤食塑膠、漁網','許多海龜會回到出生地附近產卵'],['魚類與魷魚','漁網混獲與噪音','用回聲定位找食物'],['磷蝦與小魚','船隻撞擊、漁具纏繞','是現存最大的動物'],['浮游生物與小魚','混獲與船撞','是現存最大的魚類'],['浮游生物與藻類','珊瑚礁白化','與海葵互利共生'],['水母與浮游生物','混獲、誤食塑膠','是體型很大的硬骨魚'],['小魚','底拖網破壞棲地','頭上有像釣竿的誘餌'],['魚類','暖化與漁業競爭','能長時間潛水'],['海綿與藻類','棲地破壞','幼魚與成魚花色差異很大'],['磷蝦','噪音與船撞','幼鯨靠母乳快速成長'],['螃蟹與魚類','深海環境變化','有三顆心臟'],['魚類與磷蝦','暖化導致海冰減少','雄鳥負責孵蛋'],['小魚與無脊椎動物','塑膠誤食、漁線纏繞','多數時間在海上生活'],['貝類與底棲生物','底拖網破壞棲地','身體扁平，能貼底隱藏']];
+CD.push(['海鳥','🐦',1,'棲息海岸與離島','各海域'],['魟魚','🐟',2,'貼著沙質海底活動','淺海沙地']);
+function dexM(t=0){const tb=['生物圖鑑','垃圾圖鑑','家具收藏'];let b='';
+if(t==0)b=`<p>${CD.filter(c=>S.cs[c[0]]).length}/${CD.length}</p><div class="cg">${CD.map((c,i)=>{const v=S.cs[c[0]],x=CX[i];return v?`<div>${pic('c:'+c[0],c[1],46)}<b>${c[0]}</b><br>${rb(c[2])}<br><small>🏠${c[3]}｜${c[4]}<br>🍽️${x[0]}<br>⚠️${x[1]}<br>💡${x[2]}<br>${v>1?'🩺已救助':'👀已發現'}</small></div>`:`<div>${pic('c:'+c[0],c[1],46,'filter:grayscale(1) brightness(0)')}<b>？？？</b></div>`}).join('')}</div>`;
+if(t==1)b=`<p>${Object.keys(S.codex).length}/${T.length}</p><div class="cg">${T.map((a,i)=>S.codex[i]?`<div>${pic('t'+i,a[3],46)}<b>${a[0]}</b><br>${rb(a[1])}・${fm(a[2])}<br><small>${IMP[a[1]]}</small></div>`:`<div>${pic('t'+i,a[3],46,'filter:grayscale(1) brightness(0)')}<b>？？？</b></div>`).join('')}</div>`;
+if(t==2){const f=IT.filter(a=>a[3]=='f');b=`<p>${f.filter(a=>S.own[a[0]]).length}/${f.length}</p><div class="cg">${f.map(a=>S.own[a[0]]?`<div>${pic(a[0],a[2],46)}<b>${a[1]}</b><br><small style="color:${RCOL(a[5])}">${GR[a[5]]}</small></div>`:`<div>${pic(a[0],a[2],46,'filter:grayscale(1) brightness(0)')}<b>？？？</b></div>`).join('')}</div>`}
+openM('<h3>📖 圖鑑</h3>'+tb.map((n,i)=>`<button class="btn" style="margin:2px;${i==t?'':'opacity:.55'}" onclick="dexM(${i})">${n}</button>`).join('')+b)}
+function cdexM(){dexM(0)}function codexM(){dexM(1)}
+// --- 扭蛋 ---
+function gachaM(){openM(`<h3>🎰 扭蛋機</h3><p>🎫 ${S.tk}・💎 ${S.sh}<br><small>普通55%・稀有25%・史詩13%・傳說6%・神話1%｜每抽 $5,000（優先用券）<br>服裝、家具、外觀直接存入衣櫃／房間，重複轉為碎片</small></p><button class="btn" onclick="pull(1)">單抽</button> <button class="btn" onclick="pull(10)">十連抽</button>`+GS.map((n,k)=>`<p><b>${n}</b><br>${GA.map((a,i)=>a[2]==k?((k==0?S.gc[i]:S.own['g'+i])?pic(k==0?'c:'+a[0]:'g'+i,a[1],36):pic('?','❓',36,'opacity:.35')):'').join('')}</p>`).join(''))}
+function pull(n){const tk=Math.min(S.tk,n),need=(n-tk)*5000;if(S.money<need){toast('金錢或扭蛋券不足');return}S.tk-=tk;S.money-=need;const res=[];for(let i=0;i<n;i++){const x=Math.random()*100,r=x<55?0:x<80?1:x<93?2:x<99?3:4,L=GA.map((a,j)=>a[3]==r?j:-1).filter(j=>j>=0),id=L[Math.random()*L.length|0],a=GA[id],d=a[2]==0?S.gc[id]>0:!!S.own['g'+id];if(a[2]==0){S.gc[id]=(S.gc[id]||0)+1;see(a[0])}else S.own['g'+id]=1;if(d)S.sh+=r+1;res.push([id,d])}save();hud();
+openM('<div style="text-align:center"><div style="font-size:80px;animation:sh .3s infinite">🥚</div><p>轉動中⋯</p></div>',1);setTimeout(()=>openM('<h3>🎉 抽獎結果</h3><div class="cg">'+res.map(([id,d])=>{const a=GA[id],c=RCOL(a[3]);return`<div class="gl" style="--c:${c};border:2px solid ${c}">${pic(a[2]==0?'c:'+a[0]:'g'+id,a[1],52)}<b>${a[0]}</b><br><small style="color:${c}">${GR[a[3]]}・${GS[a[2]]}${d?'・碎片+'+(a[3]+1):'・NEW'}</small></div>`}).join('')+'</div><button class="btn" style="margin-top:8px" onclick="gachaM()">返回</button>'),1300)}
+// --- 碎片商店 ---
+function shardM(){const wk=Math.floor(Date.now()/6048e5)%2,W6=['sw1','sw2','sw3','sw4','sw5','sw6'].slice(wk*3,wk*3+3),L=['sf1','sf2','sf3','sf4','sc1','sc2','sc3','sk1','tt1',...W6];
+openM(`<h3>💎 碎片商店（${S.sh}）</h3><small>每週輪替上架 3 件限定品；已購買的收藏不會消失。</small>`+L.map(id=>{const a=ITM[id],p=RPR[a[5]];return`<div class="row">${pic(id,a[2]||'🏷️',34)}<div class="g"><b>${a[1]}</b> <small style="color:${RCOL(a[5])}">${GR[a[5]]}・${{f:'家具',c:'服裝',k:'船隻外觀',t:'稱號'}[a[3]]}${id.startsWith('sw')?'・限定':''}</small></div>${S.own[id]?'✅':`<button class="btn" onclick="buySh('${id}')">💎${p}</button>`}</div>`}).join(''))}
+function buySh(id){const p=RPR[ITM[id][5]];if(S.sh<p){toast('碎片不足！');return}S.sh-=p;S.own[id]=1;save();hud();shardM();toast('🎉 兌換 '+ITM[id][1])}
+// --- 聲望 ---
+function repM(){const L=lvIdx();openM(`<h3>🌊 海洋聲望 ${S.rep}</h3><p>目前：<b>${RLN[L]}</b>${L<9?`（下一級需 ${RTH[L+1]}）`:''}</p>`+RLN.map((n,i)=>{const r=RLR[i];return`<div class="row"><div class="g"><b>Lv.${i+1} ${n}</b><small>需 ${RTH[i]}${r?'・獎勵 '+fm(r[0])+(r[1]?'・💎'+r[1]:'')+'・🎫'+r[2]+(r[3]?'・'+ITM[r[3]][1]:''):''}</small></div>${!r?'':S.rl>=i?'✅':L>=i?`<button class="btn" onclick="claimLv(${i})">領取</button>`:'🔒'}</div>`}).join('')+'<small>聲望也會提高海灘特殊事件的出現機率，並解鎖高階海灘與商品。</small>')}
+function claimLv(i){if(i!=S.rl+1||lvIdx()<i)return;const r=RLR[i];S.money+=r[0];S.sh+=r[1];S.tk+=r[2];if(r[3])S.own[r[3]]=1;S.rl=i;save();hud();repM();toast('🎁 升級獎勵已領取')}
+// --- 漂流瓶 ---
+function genQ(){const d=new Date().toDateString();if(S.qd==d&&S.q)return;S.qd=d;S.q=[...TQ.keys()].sort(()=>Math.random()-.5).slice(0,3).map(i=>({t:i,n:TQ[i].n,p:0,c:0}));if(Math.random()<.3)S.q.push({t:2,n:60,p:0,c:0,sp:1});save()}
+function bottleM(i){const q=S.q[i],t=TQ[q.t],ok=q.p>=q.n;openM(`<div style="text-align:center"><div style="font-size:54px">${q.sp?'🧪':'🍾'}</div><h3>${q.sp?'特殊漂流瓶・困難任務':'漂流瓶任務'}</h3><p>📜 ${t.d(q.n)}</p><div class="bar"><i style="width:${Math.min(100,q.p/q.n*100)}%"></i></div><small>${q.p}/${q.n}</small><p>獎勵：${q.sp?'$6,000・💎5・🎫2・展示架家具':'$1,500・經驗40・聲望+2・🎫1'}</p><button class="btn" ${ok?'':'disabled'} onclick="claim(${i})">${ok?'領取獎勵':'尚未完成'}</button></div>`)}
+function claim(i){const q=S.q[i];if(q.c||q.p<q.n)return;q.c=1;if(q.sp){S.money+=6000;S.sh+=5;S.tk+=2;S.rep+=5;S.own.sp_bt=1}else{S.money+=1500;S.rep+=2;S.tk++;if(Math.random()<.15)S.sh++}addXp(40);save();hud();closeM();toast('🍾 任務獎勵已領取')}
+function bottlesM(){openM('<h3>🍾 漂流瓶</h3>'+(S.q.filter(q=>!q.c).map(q=>{const i=S.q.indexOf(q);return`<div class="row"><span style="font-size:26px">${q.sp?'🧪':'🍾'}</span><div class="g">${TQ[q.t].d(q.n)}<small>${q.p}/${q.n}</small></div><button class="btn" onclick="bottleM(${i})">開啟</button></div>`}).join('')||'<p>今天的漂流瓶都完成了，明天再來看看！</p>')+'<small>也可以直接點擊港口海上的漂流瓶。</small>')}
+// --- 問答 ---
+const QZ=[[0,1,'下列哪種動物屬於哺乳類？',['海豚','鯨鯊','海馬','章魚'],'海豚是哺乳類，用肺呼吸並哺乳；鯨鯊是魚類。'],[0,1,'珊瑚是什麼？',['動物','植物','礦物','海藻'],'珊瑚由珊瑚蟲構成，是動物，並與共生藻合作。'],[1,1,'海龜常把什麼誤認為食物？',['漂浮的塑膠袋','玻璃','電池','輪胎'],'塑膠袋漂在水中像水母，海龜誤食可能阻塞消化道。'],[1,1,'哪種垃圾最容易纏住海洋生物？',['廢棄漁網','玻璃瓶','紙箱','鋁罐'],'廢棄漁網與漁線會纏繞生物，造成受傷或窒息。'],[2,1,'「過度捕撈」指的是？',['捕撈速度超過魚群恢復速度','捕撈得太少','只釣大魚','舉辦釣魚比賽'],'當捕撈量超過資源能補充的速度，魚群就會減少。'],[2,1,'永續漁業的目標是？',['讓漁業資源能長久利用','盡快捕光魚群','只外銷','禁止所有漁業'],'永續漁業希望在不耗盡資源與不破壞生態下持續利用。'],[3,1,'發現受傷的野生海洋動物，第一步應該？',['保持距離並通報專業單位（如海巡 118）','帶回家照顧','餵牠吃東西','用力拉回海裡'],'未受訓練的處置可能傷害動物與自己，應通報專業人員。'],[3,1,'海洋保護區的功能是？',['限制破壞活動，讓生態休養生息','方便蓋房子','增加捕撈量','只用來收門票'],'保護區透過管理減少干擾，讓棲地與生物族群恢復。'],
+[0,2,'下列哪種生物會長距離洄游？',['海龜','珊瑚','海葵','海星'],'海龜會在覓食地與產卵地之間長距離洄游。'],[0,2,'小丑魚與海葵的關係是？',['互利共生','互相捕食','寄生','毫無關係'],'小丑魚受海葵保護，同時幫忙清潔並驅趕部分敵害。'],[1,2,'「微塑膠」通常指？',['小於 5 毫米的塑膠碎片','大於 1 公尺的塑膠','金屬碎屑','玻璃粉'],'微塑膠可能來自塑膠破碎或製品磨損，容易被生物攝入。'],[1,2,'塑膠袋進入海洋後常見的結果是？',['破碎成微塑膠長期存在','很快消失','變成珊瑚','變成沙子'],'塑膠不易自然分解，只會越碎越小。'],[2,2,'永續海鮮指南中的「紅燈」通常代表？',['建議避免或減少選擇','食品安全有問題','最美味','價格最高'],'燈號是資源與捕撈方式的參考，並非食品安全等級；實際分類請以最新指南為準。'],[2,2,'要選擇友善海洋的海鮮，較好的做法是？',['查詢永續海鮮指南並選擇來源清楚的產品','只買最大的','越稀有越好','只買活體珍稀魚種'],'查詢可靠指南、了解來源與漁法，能減少對資源的壓力。'],[3,2,'海草床的生態功能不包含？',['生產石油','提供幼魚棲地','固定底質','吸收並儲存碳'],'海草床是重要棲地，也有助穩定底質與儲碳，但不會產生石油。'],[3,2,'為什麼要保護珊瑚礁？',['是許多生物的棲地，也能減緩海浪','只是裝飾','會吃船','會讓海水變黑'],'珊瑚礁支持高生物多樣性，也能保護海岸。'],
+[0,3,'鯨鯊的主要食性是？',['濾食浮游生物與小魚','獵食海豚','啃食珊瑚','吃海草'],'鯨鯊是濾食性的大型魚類。'],[0,3,'為何不能隨意把擱淺的鯨豚推回海裡？',['個體可能病弱，貿然推回有風險且需專業評估','牠們喜歡陸地','海水太冷','法律規定要曬太陽'],'擱淺常與傷病有關，需專業評估與處置。'],[1,3,'「幽靈漁具」指什麼？',['遺失或遭棄置仍持續困住生物的漁具','鬧鬼的漁船','透明漁線','新式漁網'],'幽靈漁具會在海中持續捕捉生物，造成長期傷害。'],[1,3,'微塑膠可能造成的間接影響是？',['沿食物鏈累積','讓海水變甜','讓魚變多','讓珊瑚變大'],'微塑膠與附著的污染物可能沿食物鏈傳遞。'],[2,3,'底拖網可能造成的生態影響是？',['破壞海底棲地並混獲非目標物種','增加珊瑚','淨化海水','只捕成魚不傷幼魚'],'底拖網會擾動海床並容易混獲。'],[2,3,'關於永續海鮮燈號，何者正確？',['它是資源與漁法的評估參考，並非食安等級','綠燈保證沒有污染','紅燈代表有毒','燈號永遠不變'],'燈號依資源狀況與捕撈方式評估，會隨資料更新。'],[3,3,'海洋保護區要發揮效果，關鍵之一是？',['有效管理與執法','越多越好不必管理','不用監測','開放任意捕撈'],'缺乏管理的保護區只是「紙上公園」。'],[3,3,'生物多樣性對海洋重要，是因為？',['使生態系更穩定、更有韌性','讓海鮮更貴','讓海水變藍','沒有影響'],'多樣的物種與棲地讓生態系面對干擾時更能恢復。']];
+let QS=null;
+function quizM(){openM(npcH('res')+`<h3>🧠 海洋知識問答</h3><p>已挑戰 ${S.qz.n} 次・累計答對 ${S.qz.ok} 題<br><small>答對 +$100×難度（連對 3 題起額外 +$50）；五題全對有聲望與碎片</small></p><button class="btn" onclick="qStart('r')">🎲 隨機挑戰</button><p><b>專項挑戰</b><br>${['海洋生物','海洋垃圾','漁業知識','海洋保育'].map((n,i)=>`<button class="btn" style="margin:2px" onclick="qStart('c${i}')">${n}</button>`).join('')}</p><button class="btn" onclick="qStart('d')">📖 圖鑑測驗（依已發現生物出題）</button>`)}
+function qNorm(q){return{q:q[2],o:sh(q[3].map((t,i)=>[t,i==0])),e:q[4],d:q[1]}}
+function dexQ(){const se=CD.map((c,i)=>i).filter(i=>S.cs[CD[i][0]]);const i=se[Math.random()*se.length|0],f=Math.random()<.5?0:1,c=CX[i][f],ds=sh([...new Set(CX.map(x=>x[f]).filter(x=>x!=c))]).slice(0,3);return{q:`${CD[i][0]}的${f?'主要環境威脅':'食性'}是？`,o:sh([[c,true],...ds.map(t=>[t,false])]),e:`${CD[i][0]}：食性「${CX[i][0]}」；威脅「${CX[i][1]}」。${CX[i][2]}。`,d:2}}
+function qStart(m){let qs;if(m=='r')qs=sh(QZ).slice(0,5).map(qNorm);else if(m=='d'){if(!CD.some(c=>S.cs[c[0]])){toast('先在海中發現生物才能圖鑑測驗');return}qs=[1,2,3,4,5].map(dexQ)}else qs=sh(QZ.filter(q=>q[0]==+m[1])).slice(0,5).map(qNorm);QS={qs,i:0,ok:0,st:0,sum:0};qShow()}
+function qShow(){const q=QS.qs[QS.i];openM(`<small>第 ${QS.i+1}/5 題・難度 ${'★'.repeat(q.d)}</small><h3>${q.q}</h3>`+q.o.map((o,j)=>`<button class="btn" style="display:block;width:100%;margin:5px 0;text-align:left" onclick="qAns(${j})">${o[0]}</button>`).join(''),1)}
+function qAns(j){const q=QS.qs[QS.i],ok=q.o[j][1];QS.sum+=q.d;let g=0;if(ok){QS.ok++;QS.st++;S.qz.ok++;g=100*q.d+(QS.st>=3?50:0);S.money+=g;addXp(3*q.d)}else QS.st=0;hud();openM(`<h3>${ok?'✅ 答對！ +'+fm(g):'❌ 答錯了'}</h3><p>正確答案：<b>${q.o.find(o=>o[1])[0]}</b></p><p>📘 ${q.e}</p><button class="btn" onclick="qNext()">${QS.i<4?'下一題':'看結果'}</button>`,1)}
+function qNext(){QS.i++;if(QS.i<5){qShow();return}const p=QS.ok==5;S.qz.n++;if(p){S.rep+=3;S.sh+=QS.sum>=12?3:1}if(p&&QS.sum>=12)S.own.q_tr=1;qp('z');save();hud();openM(`<div style="text-align:center"><div style="font-size:54px">${p?'🏆':'📘'}</div><h3>答對 ${QS.ok}/5</h3><p>${p?'全對！聲望 +3、碎片 +'+(QS.sum>=12?3:1)+(QS.sum>=12?'、獲得知識大師獎盃！':''):'再接再厲，多讀圖鑑會有幫助！'}</p><button class="btn" onclick="quizM()">再挑戰</button></div>`)}
+// --- 證照考試（依難度分級） ---
+function exam(l){if(S.lic!=l-1){toast('需先取得'+LN[l-1]);return}if(S.money<LF[l]){toast('金錢不足！');return}S.money-=LF[l];save();hud();EX={l,q:pickQ(QZ.filter(q=>q[1]==l&&(q[5]||'mc')!='tf'),5).map(qNorm)};
+openM(`<h3>📝 ${LN[l]}考試（難度${'★'.repeat(l)}）</h3>`+EX.q.map((q,i)=>`<p><b>${i+1}. ${q.q}</b><br>${q.o.map((o,j)=>`<label><input type=radio name=q${i} value=${j}> ${o[0]}</label>`).join('<br>')}</p>`).join('')+'<button class="btn" onclick="grade()">交卷</button>',1)}
+function grade(){let ok=0,w='';EX.q.forEach((q,i)=>{const r=document.querySelector(`input[name=q${i}]:checked`);if(r&&q.o[+r.value][1])ok++;else w+=`<p><small>❌ ${q.q}<br>答案：${q.o.find(o=>o[1])[0]}｜${q.e}</small></p>`});const sc=ok*20,p=sc>=80;if(p)S.lic=EX.l;save();openM(`<div style="text-align:center"><div style="font-size:60px">${p?'🎓':'📚'}</div><h3>${sc} 分：${p?'通過！取得'+LN[EX.l]:'未通過'}</h3><p>${p?'現在可以接取對應的救助任務了。':'需 80 分通過，可重新支付考試費再考。'}</p></div>${w}`)}
+// --- 救助情境 ---
+const SCN=[[1,'🐢','海龜','海龜背甲附著大量藤壺，游動遲緩。',['保持距離、記錄狀況並通報專業單位','自己用刀刮除藤壺','帶回家飼養'],0,'大量附著可能代表虛弱或生病，自行刮除會傷害牠，應由專業人員評估。'],[1,'🐢','海龜','海龜被廢棄漁線纏住，動彈不得。',['保持安全距離並通報救援單位','用力拉扯漁線','丟石頭驅趕'],0,'纏繞傷勢難以判斷，應由受訓人員處理。'],[1,'🐠','小丑魚','珊瑚礁出現漂浮垃圾，小丑魚與海葵活動受影響。',['移除可安全取得的垃圾、避免碰觸海葵','徒手抓小丑魚搬家','倒入清潔劑'],0,'小型礁魚依賴棲地，先清垃圾並避免干擾，不隨意捕捉。'],
+[2,'🐬','海豚','海豚在淺水區反覆繞圈，行為異常。',['保持距離，記錄位置與時間並通報','下水靠近觀察','餵牠吃魚'],0,'異常行為可能是傷病徵兆，貿然靠近或餵食都不恰當。'],[2,'🐬','海豚','海豚擱淺在沙灘上。',['保持安靜、避免圍觀並立即通報','拖回海裡','拍照打卡'],0,'擱淺個體可能受傷或生病，圍觀吵雜會增加壓力。'],[2,'🐦','海鳥','海鳥的腳被塑膠繩纏住。',['通報野生動物救援單位並避免驚嚇','用力拔下塑膠繩','放著不管'],0,'野生動物受驚可能加重傷勢，應由專業人員處理。'],[2,'🐟','魟魚','淺灘有魟魚被廢棄漁具困住。',['不要踩踏或碰觸尾刺，通報專業單位','徒手拉出','用腳踢開漁具'],0,'魟魚尾部有毒刺，需由專業人員處理。'],
+[3,'🐋','鯨魚','鯨魚出現在不尋常的淺水區域。',['協助建立安全警戒區並通報大型海洋動物救援團隊','駕船靠近拍照','用船隻驅趕'],0,'大型鯨豚需專業團隊處理，保持距離並管制人潮與船隻。'],[3,'🐋','鯨魚','鯨魚身上纏著大型廢棄漁具。',['不自行割除，保持距離並通報救援團隊','下水幫忙剪','用船拖住'],0,'大型鯨豚力量強大，靠近有生命危險。']];
+function pickInj(c){const tr=c<30?1:c<70?(Math.random()<.5?1:2):(Math.random()<.4?2:3),L=SCN.filter(s=>s[0]==tr),s=L[Math.random()*L.length|0];return{x:R(150,G.w-150),y:R(300,G.h-150),tier:tr,e:s[1],n:s[2],sc:s,d:0}}
+function rs1(){const I=G.inj;openM(`<div style="text-align:center"><div style="font-size:60px">${I.e}</div><h3>① 觀察${I.n}</h3><p>${I.sc[3]}</p><button class="btn" onclick="rs2()">判斷處置方式</button></div>`,1)}
+function rs2(){const I=G.inj;I.o=sh(I.sc[4].map((t,i)=>[t,i==I.sc[5]]));openM(`<h3>② 選擇正確處置</h3><p>${I.sc[3]}</p>`+I.o.map((o,j)=>`<button class="btn" style="display:block;width:100%;margin:5px 0;text-align:left" onclick="rs3(${j})">${o[0]}</button>`).join(''),1)}
+function rs3(j){const I=G.inj;I.ok=I.o[j][1];openM(`<h3>${I.ok?'✅ 判斷正確':'⚠️ 這樣不太妥當'}</h3><p>📘 ${I.sc[6]}</p><button class="btn" onclick="rsDone()">③ 通知專業救援人員</button>`,1)}
+function rsDone(){const I=G.inj,t=I.tier,k=I.ok?1:.5,m=Math.round(2000*t*k);I.d=1;S.money+=m;S.rep+=Math.round(3*t*k);addXp(30*t);S.resc++;see(I.n,2);if(t==3)S.sh+=3;else if(t==2&&I.ok)S.sh++;if(I.ok&&Math.random()<.3)S.own.sp_dl=1;qp('f');save();hud();openM(`<div style="text-align:center"><div style="font-size:60px">💖</div><h3>救助任務完成</h3><p>${I.n}交由專業人員接手。<br>${fm(m)}・聲望 +${Math.round(3*t*k)}・經驗 +${30*t}${t==3?'・💎3':t==2&&I.ok?'・💎1':''}・圖鑑已記錄</p></div>`)}
+// --- 海灘（多地點＋在地特色事件） ---
+const BL=[['新竹南寮漁港','⚓',0,'#f2dcae','sp_gw'],['香山濕地','🦀',1,'#d6d0a0','sp_mf'],['新竹海岸線','🌬️',2,'#ead9b0','sp_md'],['台灣東部海岸','⛰️',4,'#d3cfc6','sp_mg'],['台灣南部海灘','🌴',6,'#fbe6b2','sp_tm']];
+const SPQ=[['南寮漁港位於哪個縣市？',['新竹市','台南市','花蓮縣','澎湖縣'],0,'南寮漁港位於新竹市，是熱門的海岸休憩景點。'],['新竹米粉主要以什麼為原料？',['米','小麥','馬鈴薯','玉米'],0,'米粉以米為原料，新竹風大乾燥的氣候適合曬製。'],['海岸防風林的功能是？',['減緩強風與飛沙','增加垃圾','讓海水變甜','擋住魚群'],0,'防風林能減緩風沙、保護內陸生活與農田。'],['沿著台灣東部海岸流動的暖流是？',['黑潮','親潮','墨西哥灣流','加利福尼亞洋流'],0,'黑潮由南向北流經台灣東側，帶來溫暖海水與豐富生物。'],['珍珠奶茶起源於哪裡？',['台灣','日本','泰國','美國'],0,'珍珠奶茶是台灣發明的知名飲品。（遊戲中僅為趣味收藏）']];
+function beachM(){openM(npcH('bch')+'<h3>🏖️ 海灘地圖</h3>'+BL.map((b,i)=>{const ok=lvIdx()>=b[2];return`<div class="row"><span style="font-size:28px">${b[1]}</span><div class="g"><b>${b[0]}</b><small>淨灘 ${S.bl[i]||0} 次・限定收藏：${ITM[b[4]][2]}${ITM[b[4]][1]}${S.own[b[4]]?'✅':''}${ok?'':'・🔒 需'+RLN[b[2]]}</small></div><button class="btn" ${ok?'':'disabled'} onclick="startBeach(${i})">前往</button></div>`}).join('')+'<small>每次淨灘約 20% 機率遇到特殊事件（聲望越高機率略增）。</small>')}
+function startBeach(i=0){if(lvIdx()<BL[i][2]){toast('尚未解鎖');return}closeM();const st=(i*2)%5,pool=BI.slice(st,st+7);BE={t:60,x:W/2,y:H*.6,it:[],c:null,ok:0,bad:0,tot:16+2*i,sc:0,loc:i,picks:0,pause:false,ev:Math.random()<.2+.01*lvIdx(),evAt:2+(Math.random()*6|0),retry:0};for(let k=0;k<BE.tot;k++)BE.it.push({b:pool[Math.random()*pool.length|0],x:R(40,W-40),y:R(170,H-150)});setMode('beach');toast('🏖️ '+BL[i][0]+'：60 秒內正確分類！')}
+function bEvent(){const L=BL[BE.loc],id=S.own[L[4]]?'sp_dl':L[4],a=ITM[id],q=SPQ[BE.loc];openM(`<div style="text-align:center"><div style="font-size:64px">${a[2]}</div><h3>✨ 特殊發現：${a[1]}</h3><p><small>這是「${L[0]}」的趣味紀念收藏，不是真正的食物。回答問題即可收下！</small></p><p><b>${q[0]}</b></p>${q[1].map((o,j)=>`<button class="btn" style="display:block;width:100%;margin:5px 0" onclick="evAns(${j})">${o}</button>`).join('')}</div>`,1)}
+function evAns(j){const L=BL[BE.loc],id=S.own[L[4]]?'sp_dl':L[4],a=ITM[id],q=SPQ[BE.loc];if(j==q[2]){const dup=S.own[id];S.own[id]=1;if(dup){S.sh++}save();openM(`<div style="text-align:center"><div style="font-size:60px">${a[2]}</div><h3>🎉 答對了！</h3><p>${q[3]}</p><p>${dup?'已擁有，轉為 💎1':'獲得「'+a[1]+'」，已放入房間收藏！'}</p><button class="btn" onclick="closeM()">繼續淨灘</button></div>`,1)}else if(!BE.retry){BE.retry=1;openM(`<h3>❌ 再想想</h3><p>${q[3]}</p><button class="btn" onclick="bEvent()">再挑戰一次</button>`,1)}else openM(`<h3>❌ 可惜了</h3><p>${q[3]}</p><button class="btn" onclick="closeM()">繼續淨灘</button>`,1)}
+function endBeach(){const b=BE;if(!b)return;BE=null;const r=b.ok/b.tot*100,gi=r>=90?0:r>=75?1:r>=50?2:r>=30?3:4,RW=[[8000,10],[5000,6],[3000,3],[1500,1],[500,0]][gi],m=Math.max(0,Math.round((RW[0]-b.bad*100)*(1+b.loc*.25)));S.money+=m;S.rep+=RW[1];S.bl[b.loc]=(S.bl[b.loc]||0)+1;S.bt++;addXp(20);qp('h');setMode('harbor');save();hud();openM(`<div style="text-align:center"><div style="font-size:60px">${'SABCD'[gi]}</div><h3>${BL[b.loc][0]} 淨灘評價</h3><p>清潔率 ${r.toFixed(0)}%・正確 ${b.ok}・錯誤 ${b.bad}<br>獲得 ${fm(m)}、聲望 +${RW[1]}</p></div>`)}
+
+// ===== 第三批：NPC／房間旋轉與主題／成就／擴充題庫 =====
+QZ.push(
+[0,1,'下列哪種動物是魚類？',['鯨鯊','海豚','鯨魚','海豹'],'鯨鯊名字有「鯨」，但它是魚類。'],[0,1,'海龜用什麼呼吸？',['肺','鰓','皮膚','鰭'],'海龜是爬行類，用肺呼吸，需要浮出水面換氣。'],[0,1,'章魚有幾條腕？',['8 條','6 條','10 條','4 條'],'章魚有八條腕。'],[0,1,'造礁珊瑚多生長在哪裡？',['溫暖清澈的淺海','極地冰水','深海黑暗處','淡水湖'],'造礁珊瑚的共生藻需要陽光，所以多在溫暖清澈的淺海。'],
+[1,1,'寶特瓶丟入海中會怎樣？',['長期存在並破碎成微塑膠','很快變成沙','變成珊瑚','被魚吃光無害'],'塑膠很難自然分解，只會越碎越小。'],[1,1,'為什麼不能把垃圾丟進海裡？',['會污染海洋並傷害生物','海會自己清乾淨','垃圾會變成珊瑚','魚喜歡'],'垃圾會污染環境，也可能被生物誤食或纏繞。'],
+[2,1,'「永續」海鮮的意思是？',['資源能長期維持利用','越便宜越好','只吃一次','只能出口'],'永續是指不耗盡資源、不破壞生態的長期利用。'],[2,1,'下列何者有助減少過度捕撈？',['遵守漁獲量與體長規範','用更細的網捕幼魚','全面夜間捕撈','毒魚'],'規範能讓魚群有機會成長與繁殖。'],
+[3,1,'淨灘時最好怎麼做？',['分類並把垃圾帶走','把垃圾埋進沙裡','丟進海裡','放著不管'],'分類帶走才能真正減少污染並方便回收。'],[3,1,'下列哪項是減塑行為？',['自備環保杯與提袋','每次都用新吸管','多拿塑膠袋','把瓶子丟在海灘'],'減少一次性用品能降低海洋垃圾。'],
+[0,2,'海馬有什麼特別之處？',['由雄性孵育幼體','由雌性懷孕','在陸地產卵','用肺呼吸'],'海馬的雄性會把受精卵放在育兒囊中孵育。'],[0,2,'水母屬於？',['無脊椎動物','脊椎動物','哺乳類','爬行類'],'水母是刺胞動物，沒有脊椎。'],[0,2,'鯨豚在水下主要靠什麼溝通？',['聲音','閃光','氣味','肢體舉牌'],'鯨豚利用聲音溝通與定位，噪音會干擾牠們。'],
+[1,2,'下列哪項是減少海洋垃圾的「源頭」做法？',['減少使用一次性用品','只在海邊撿垃圾','把垃圾沉入海底','在沙灘焚燒'],'源頭減量比事後清理更有效。'],[1,2,'電池丟入海中的主要風險是？',['釋出有害物質污染水質','讓魚變大','產生氧氣','變成沙'],'電池含重金屬等有害物質，需交由正確管道回收。'],
+[2,2,'漁業中的「混獲」是指？',['捕到非目標物種','只捕目標魚','捕魚比賽','養殖'],'混獲可能傷害海龜、海鳥與鯨豚等。'],[2,2,'關於養殖與野捕，何者較正確？',['兩者都要看方式，養殖也可能有環境影響','養殖一定比較環保','野捕一定比較環保','兩者都沒影響'],'要看飼料來源、水質管理與捕撈方式，不能一概而論。'],
+[3,2,'紅樹林有什麼功能？',['保護海岸並提供生物棲地','讓海水變鹹','製造塑膠','吸引颱風'],'紅樹林的根系能穩固泥灘、減緩海浪並提供幼魚棲地。'],[3,2,'珊瑚白化主要與什麼有關？',['水溫異常升高等壓力','月亮太亮','魚太多','雨太少'],'壓力使珊瑚排出共生藻而失去顏色。'],
+[0,3,'「洄游」是指？',['生物規律地長距離移動','在原地不動','只在夜晚游','只往深海'],'為了覓食、繁殖等原因而規律遷移。'],[0,3,'皇帝企鵝有什麼特殊行為？',['雄鳥把蛋放腳上孵化','雌鳥負責全部孵蛋','把蛋放進水裡','不孵蛋'],'雄鳥在極地寒冬中孵蛋，雌鳥出海覓食。'],[0,3,'深海生物常見「生物發光」，其用途可能是？',['誘捕獵物、溝通或防禦','給人類照明','讓體溫上升','製造氧氣'],'發光可用於引誘獵物、吸引同伴或迷惑天敵。'],
+[1,3,'含電池的特殊廢棄物應如何處理？',['分類後交給正確回收管道','丟進一般垃圾','丟進海中','埋在沙灘'],'電池含有害物質，不應隨意丟棄。'],[1,3,'微纖維污染的常見來源之一是？',['合成纖維衣物洗滌','珍珠','貝殼','海草'],'合成纖維衣物洗滌時會釋出微小纖維。'],
+[2,3,'設置漁業「休漁期」的目的？',['讓魚群有機會繁殖恢復','讓漁民放假','提高價格','驅趕魚群'],'休漁期保護繁殖季，利於資源恢復。'],[2,3,'海鮮「可追溯」標示有助於？',['了解來源與捕撈方式','讓魚變大','讓價格下降','讓魚更新鮮'],'可追溯讓消費者能做更友善海洋的選擇。'],
+[3,3,'除了設置保護區，下列哪項也屬於海洋保育作法？',['減少污染並管理漁業','增加垃圾','全面開發海岸','捕撈保育類'],'保育需要多管齊下：減污、漁業管理與棲地保護。'],[3,3,'為何說海洋對氣候很重要？',['能吸收大量熱量與二氧化碳','能製造塑膠','能阻擋陽光','能停止下雨'],'海洋吸收熱與二氧化碳，調節全球氣候。'],[3,3,'發現海龜上岸產卵時，適當做法是？',['保持安靜與距離、避免強光並通報','抱起來合照','用手電筒直射','把蛋帶走'],'干擾會影響產卵，海龜及其蛋受法律保護。']);
+const NPCS={shop:['🧑‍💼','店員小貝',['歡迎光臨！有些商品要聲望夠高才買得到喔。','房間空間會隨聲望擴充，多買幾件家具吧！','氧氣補給罐很適合深海探險！']],rec:['♻️','回收員阿海',['垃圾分類越清楚，回收越有價值！','再生塑膠和金屬零件可以在背包裡賣掉喔。','今天也辛苦了，來賣垃圾吧！']],rsq:['🩺','救援隊員小藍',['遇到受傷動物，保持距離並通報，才是真正的幫忙。','想救鯨魚要先拿到高級證照喔。','不確定時，打給海巡（118）。']],bch:['🧢','海灘志工小沙',['不同海灘有不同的在地寶物，記得都去看看！','淨灘時要把垃圾分類到正確的回收區。','聲望越高，越容易遇到特殊事件！']],res:['🔬','海洋研究員博士',['多讀圖鑑，圖鑑測驗會越來越豐富。','珊瑚是動物，也是許多生物的家。','清潔度越高，稀有生物越容易出現。']]};
+function npcH(k){const n=NPCS[k],t=new Date().toDateString();S.nd=S.nd||{};return`<div class="row" style="background:#e6f7fb;border-radius:12px;padding:6px"><span style="font-size:32px">${n[0]}</span><div class="g"><b>${n[1]}</b><small>${n[2][Math.random()*n[2].length|0]}</small></div>${S.nd[k]==t?'':`<button class="btn" onclick="npcTalk('${k}')">問候</button>`}</div>`}
+function npcTalk(k){S.nd[k]=new Date().toDateString();S.rep++;S.money+=200;save();hud();closeM();toast('💬 每日問候：聲望 +1、$200')}
+IT.push(['tt3','台灣通','','t','',3,0,0,0],['tt4','復育英雄','','t','',3,0,0,0],['tt5','生物博士','','t','',3,0,0,0],['tt6','垃圾鑑定師','','t','',2,0,0,0],['k3','福爾摩沙號','🚣','k','',3,0,0,0]);IT.forEach(a=>ITM[a[0]]=a);
+const SER=[['台灣特色收藏',()=>['sp_gw','sp_mf','sp_md','sp_mg','sp_tm','sp_dl'].every(k=>S.own[k]),20000,10,'tt3'],['復育紀念像',()=>[0,1,2,3,4].every(z=>S.own['rz'+z]),50000,20,'tt4'],['海洋生物圖鑑大全',()=>CD.every(c=>S.cs[c[0]]),30000,15,'tt5'],['扭蛋船隻外觀',()=>[7,8,9,10,11].every(i=>S.own['g'+i]),15000,10,'k3'],['垃圾圖鑑',()=>T.every((t,i)=>S.codex[i]),10000,5,'tt6']];
+function achM(){S.sr=S.sr||{};openM('<h3>🏅 收藏成就</h3>'+SER.map((r,i)=>{const ok=r[1](),cl=S.sr[i];return`<div class="row"><div class="g"><b>${r[0]}</b><small>獎勵 ${fm(r[2])}・💎${r[3]}・${ITM[r[4]][1]}</small></div>${cl?'✅':ok?`<button class="btn" onclick="claimSer(${i})">領取</button>`:'🔒'}</div>`}).join(''))}
+function claimSer(i){const r=SER[i];if(S.sr[i]||!r[1]())return;S.sr[i]=1;S.money+=r[2];S.sh+=r[3];S.own[r[4]]=1;save();hud();achM();toast('🏅 成就獎勵已領取')}
+function moreM(){openM('<h3>➕ 更多</h3>'+[['👕','角色換裝','charM()'],['💎','碎片商店','shardM()'],['🔬','研究中心','researchM()'],['🎓','救助證照','licM()'],['🏖️','海灘淨灘','beachM()'],['🏅','收藏成就','achM()'],['🎨','房間主題','themeM()'],['⚙️','設定','setM()']].map(m=>`<button class="btn" style="margin:4px" onclick="${m[2]}">${m[0]} ${m[1]}</button>`).join(''))}
+const TH=[['海風奶油','#fff3d6','#7cc4e8',0],['沙灘夏日','#ffe9b8','#f2d28b',2],['珊瑚粉彩','#ffe0e6','#e8a0b0',4],['深海夜色','#2b4a7c','#16294d',6],['極地冰原','#e8f6ff','#bcd9ef',8]];
+function themeM(){S.th=S.th||0;openM('<h3>🎨 房間主題</h3>'+TH.map((t,i)=>`<div class="row"><span style="display:inline-block;width:34px;height:34px;border-radius:8px;background:linear-gradient(${t[1]} 0 60%,${t[2]} 60%)"></span><div class="g"><b>${t[0]}</b><small>${lvIdx()>=t[3]?'':'🔒 需'+RLN[t[3]]}</small></div>${S.th==i?'使用中':`<button class="btn" ${lvIdx()>=t[3]?'':'disabled'} onclick="S.th=${i};save();themeM()">套用</button>`}</div>`).join('')+`<small>房間可放家具數：${S.room.length}/${8+4*Math.floor(lvIdx()/3)}（聲望 Lv.4、7、10 各擴充 4 格）</small>`)}
+const dim=r=>{const a=ITM[r.id];return(r.q||0)%2?[a[7],a[6]]:[a[6],a[7]]};
+function roomM(){const sc=Math.min(1,innerWidth*.86/640,innerHeight*.5/360),t=TH[S.th||0];RM={sc,sel:-1};openM(`<h3>🏠 我的房間 ${S.room.length}/${8+4*Math.floor(lvIdx()/3)}</h3><div id="rw" style="position:relative;width:${640*sc}px;height:${360*sc}px;margin:auto;touch-action:none;overflow:hidden;border-radius:12px"><div id="rm" style="position:absolute;left:0;top:0;width:640px;height:360px;transform:scale(${sc});transform-origin:0 0;background:linear-gradient(${t[1]} 0 62%,${t[2]} 62%)"></div></div><div id="rp"></div>`);rdraw()}
+function rdraw(){const m=$('rm');if(!m)return;m.innerHTML=S.room.map((r,i)=>{const a=ITM[r.id],[w,h]=dim(r);return`<div class="it" id="ri${i}" onpointerdown="rdown(event,${i})" style="left:${r.x}px;top:${r.y}px;width:${w}px;height:${h}px;font-size:${Math.min(a[6],a[7])*.85}px;${RM.sel==i?'outline:2px dashed #13c4c9;':''}"><span style="display:block;transform:rotate(${(r.q||0)*90}deg)">${pic(r.id,a[2],Math.min(a[6],a[7])*.95)}</span></div>`}).join('')+`<div style="position:absolute;left:330px;top:190px;pointer-events:none">${av(34)}</div>`;
+const un=IT.filter(a=>a[3]=='f'&&S.own[a[0]]&&!S.room.some(r=>r.id==a[0]));$('rp').innerHTML=(RM.sel>=0?`<p>已選：${ITM[S.room[RM.sel].id][1]} <button class="btn" onclick="rrot()">🔄 旋轉</button> <button class="btn" onclick="rdel()">🗑️ 移除</button></p>`:'<small>拖曳家具移動，點擊選取後可旋轉或移除，位置自動儲存。</small>')+`<p><b>收納中的家具</b><br>${un.map(a=>`<button class="btn" style="margin:2px;padding:4px 8px" onclick="rput('${a[0]}')">${a[2]}${a[1]}</button>`).join('')||'無'}</p>`}
+function rcl(r){const a=ITM[r.id],l=a[4],[w,h]=dim(r);r.x=Math.max(0,Math.min(640-w,r.x));r.y=Math.max(l=='w'?8:l=='r'?250:150,Math.min(l=='w'?150:360-h,r.y))}
+function rbad(i){const r=S.room[i],[w,h]=dim(r),a=ITM[r.id];return S.room.some((o,j)=>{const b=ITM[o.id],[ow,oh]=dim(o);return j!=i&&b[4]==a[4]&&r.x<o.x+ow&&r.x+w>o.x&&r.y<o.y+oh&&r.y+h>o.y})}
+function rrot(){const r=S.room[RM.sel],o=[r.x,r.y,r.q||0];r.q=(o[2]+1)%4;rcl(r);if(rbad(RM.sel)){r.x=o[0];r.y=o[1];r.q=o[2];toast('旋轉後會重疊，無法旋轉')}save();rdraw()}
+function rput(id){if(S.room.length>=8+4*Math.floor(lvIdx()/3)){toast('房間空間已滿，提升聲望可擴充');return}const a=ITM[id],l=a[4],y0=l=='w'?20:l=='r'?260:200;for(let y=y0;y<=360;y+=30)for(let x=10;x<=640-a[6];x+=30){const r={id,x,y,q:0};rcl(r);S.room.push(r);if(!rbad(S.room.length-1)){RM.sel=S.room.length-1;save();rdraw();return}S.room.pop()}toast('找不到空位')}
+
+const ART_=(()=>{
+const _s='stroke="#1f3b57" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${_s}/>`,
+E=(x,y,a,b,f)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${_s}/>`,
+Rc=(x,y,w,h,f,r=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${_s}/>`,
+P=(d,f='none')=>`<path d="${d}" fill="${f}" ${_s}/>`,
+EY=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.2" fill="#fff" stroke="#1f3b57" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="1.4" fill="#1f3b57"/>`,
+TL=(d,c,w=5)=>`<path d="${d}" stroke="#1f3b57" stroke-width="${w+3.5}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`,
+HL=d=>`<path d="${d}" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".75"/>`,
+FI=(b,f,x='')=>P('M46 32l14-11v22z',f)+E(28,32,20,14,b)+P('M24 19q8-8 14 1z',f)+EY(17,29)+x,
+PG=x=>E(32,36,15,20,'#37474f')+E(32,41,10,14,'#fff')+EY(27,24)+EY(37,24)+P('M28 29l4 6 4-6z','#ffb300')+E(26,57,6,3,'#ffb300')+E(38,57,6,3,'#ffb300')+(x||''),
+SL=x=>P('M50 42l11 5-3-14z','#90a4ae')+E(30,38,21,12,'#b0bec5')+C(14,32,9,'#b0bec5')+C(7,34,2.2,'#1f3b57')+EY(15,29)+E(30,48,8,3,'#90a4ae')+(x||''),
+OC=(c,s)=>TL('M18 34q-9 8-5 18M26 38q-5 10 0 18M38 38q5 10 0 18M46 34q9 8 5 18',c,s||5)+C(32,24,16,c)+EY(26,24)+EY(38,24)+HL('M24 14q4-3 9-3'),
+WH=(b,d,sz)=>`<g transform="translate(${32-32*sz} ${34-34*sz}) scale(${sz})">`+E(28,38,24,15,b)+P('M48 38l12-14v26z',d)+EY(13,34)+P('M10 44q18 8 36 0')+'<path d="M28 22v-10M23 10l5 3 5-3" stroke="#8fd3ff" stroke-width="3" fill="none" stroke-linecap="round"/></g>',
+BT=(h,s,x)=>P('M32 6v34')+P('M32 9l18 28H32z',s)+P('M8 40h48l-8 15H16z',h)+(x||''),
+star=P('M50 8l2 5 5 2-5 2-2 5-2-5-5-2 5-2z','#ffd54f');
+return [
+['t0','trash_straw','吸管','<path d="M14 50L46 14" stroke="#1f3b57" stroke-width="10" stroke-linecap="round"/><path d="M14 50L46 14" stroke="#ff5a7a" stroke-width="6" stroke-linecap="round"/><path d="M22 41l5-5M31 31l5-5" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M46 14l8-2" stroke="#1f3b57" stroke-width="10" stroke-linecap="round"/><path d="M46 14l8-2" stroke="#ff5a7a" stroke-width="6" stroke-linecap="round"/>'],
+['t1','trash_plastic_bag','塑膠袋',P('M20 20h24l5 34H15z','#e6f6ff')+P('M24 20c0-12 16-12 16 0')+HL('M23 30v18M30 28v8')],
+['t2','trash_bottle','寶特瓶',Rc(24,22,16,34,'#9fe3ff',7)+Rc(27,10,10,10,'#3d8bff',2)+Rc(24,34,16,10,'#fff',0)+HL('M28 26v6')+P('M24 48q4 2 8 0t8 0')],
+['t3','trash_carton','鋁箔包',Rc(18,16,26,38,'#ffd36b',3)+P('M18 24h26')+C(31,40,6,'#ff7043')+P('M36 16V8l8-2')+HL('M22 30v14')],
+['t4','trash_net','廢棄漁網',Rc(10,14,44,36,'#c8ecd0',5)+'<path d="M10 25h44M10 37h44M21 14v36M32 14v36M43 14v36" stroke="#1f3b57" stroke-width="2" fill="none"/>'+C(44,48,5,'#ff7043')],
+['t5','trash_buoy','塑膠浮球',C(32,32,20,'#fff')+P('M13 25a20 20 0 0 1 38 0z','#ff5a5a')+P('M13 39a20 20 0 0 0 38 0z','#ff5a5a')+C(32,32,5,'#fff')+HL('M20 22q4-6 10-7')],
+['t6','trash_tire','廢棄輪胎',C(32,32,23,'#455a64')+C(32,32,10,'#cfd8dc')+'<path d="M32 9v6M32 49v6M9 32h6M49 32h6M16 16l4 4M44 44l4 4M48 16l-4 4M20 44l-4 4" stroke="#90a4ae" stroke-width="3" stroke-linecap="round"/>'],
+['t7','trash_barrel','金屬桶',Rc(17,10,30,44,'#7fb3d5',6)+P('M17 20h30M17 44h30')+Rc(26,28,12,10,'#ffd36b',2)+HL('M22 24v16')],
+['t8','trash_appliance','廢棄電器',Rc(9,16,46,32,'#cfd8dc',6)+Rc(14,21,28,22,'#7ad7f0',3)+C(48,27,2.6,'#ff5a7a')+C(48,37,2.6,'#6bd66b')+P('M20 48l-3 7M44 48l3 7M26 16l-7-9M38 16l7-9')+HL('M18 25h10')],
+['t9','trash_fishing_gear','特殊漁具','<path d="M32 12v30c0 11-15 11-15 0" stroke="#1f3b57" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M32 12v30c0 11-15 11-15 0" stroke="#c0c8d0" stroke-width="5" fill="none" stroke-linecap="round"/>'+C(32,12,7,'#ff5a5a')+P('M12 52l8-8')],
+['t10','trash_ship_part','沉船零件',(()=>{let r='';for(let i=0;i<8;i++)r+=`<rect x="28" y="7" width="8" height="12" rx="2" fill="#c98f5b" ${_s} transform="rotate(${i*45} 32 32)"/>`;return r+C(32,32,17,'#c98f5b')+C(32,32,6,'#fff3c9')+HL('M22 26q3-5 8-6')})()],
+['t11','trash_old_metal','古老金屬製品',P('M24 10h16l-2 9c11 4 13 22 5 33H21c-8-11-6-29 5-33z','#d4a84b')+P('M17 24q-6 8 2 14M47 24q6 8-2 14')+P('M22 34h20')+HL('M26 26q-3 8 0 16')],
+['t12','trash_bottle_message','古董漂流瓶',P('M27 12h10v9c8 4 10 10 10 19 0 10-6 15-15 15s-15-5-15-15c0-9 2-15 10-19z','#bfeaf5')+Rc(26,6,12,7,'#c98f5b',2)+Rc(26,30,12,16,'#fff3c9',2)+P('M29 35h6M29 40h6')],
+['t13','trash_compass','特殊航海文物',C(32,32,23,'#d4a84b')+C(32,32,16,'#fff8e1')+P('M32 17l6 15h-12z','#ff5a5a')+P('M32 47l6-15h-12z','#4a6fa5')+C(32,32,2.5,'#1f3b57')],
+['t14','trash_relic','神祕海洋遺物',C(32,27,19,'#b388ff')+C(25,20,5,'#fff')+Rc(19,44,26,10,'#7a5cc7',4)+P('M10 48l2 5 5 2-5 2-2 5-2-5-5-2 5-2z','#ffd54f')+star],
+['c:沙丁魚','creature_sardine','沙丁魚',FI('#a9cbe8','#6fa8dc',HL('M14 36q12 6 26 0'))],
+['c:熱帶魚','creature_tropical_fish','熱帶魚',FI('#ffb347','#ff7043',P('M30 19v26')+P('M38 21v22'))],
+['c:小丑魚','creature_clownfish','小丑魚',FI('#ff8a3d','#ff6d1f','<path d="M26 19c-3 8-3 18 0 26M40 21c-2 6-2 14 0 22" stroke="#fff" stroke-width="5" fill="none"/>')],
+['c:皇帝神仙魚','creature_angelfish','皇帝神仙魚',FI('#3d8bff','#ffd54f','<path d="M24 19c-3 8-3 18 0 26M34 18c-2 9-2 19 0 28" stroke="#ffd54f" stroke-width="4" fill="none"/>')],
+['c:河豚','creature_pufferfish','河豚',P('M30 9v-5M15 17l-3-3M45 17l3-3M10 32H4M15 47l-3 3M45 47l3 3')+P('M48 32l10-8v16z','#ffca28')+C(30,32,20,'#ffe082')+EY(21,28)+P('M13 38q3 2 6 0')+HL('M26 18q6-3 12 0')],
+['c:翻車魚','creature_sunfish','翻車魚',P('M48 32l8-5v10z','#90a4ae')+E(30,32,20,23,'#b0bec5')+P('M30 9l-4-8h8z','#90a4ae')+P('M30 55l-4 8h8z','#90a4ae')+EY(20,26)+P('M12 36q3 2 6 0')],
+['c:鮟鱇魚','creature_anglerfish','鮟鱇魚',P('M30 22Q24 6 12 10')+C(12,10,4.5,'#fff176')+P('M50 36l10-8v16z','#4a3a66')+E(30,36,22,16,'#5d4a7c')+P('M10 40l5 5 5-5 5 5 5-5','#fff')+EY(19,30)],
+['c:蝦','creature_shrimp','蝦',P('M46 34l13-9v18z','#ff7043')+E(30,34,18,11,'#ff9e80')+P('M30 24v20M38 25v18')+EY(20,30)+P('M16 27Q8 18 3 21M18 25Q12 14 6 14')+P('M24 45l-2 7M32 45v7')],
+['c:魷魚','creature_squid','魷魚',TL('M24 36q-3 10-6 17M30 38v16M36 38v16M40 36q3 10 6 17','#ff9bb3',4)+P('M32 5c11 6 14 18 9 31H23C18 23 21 11 32 5z','#ff9bb3')+EY(26,24)+EY(38,24)+P('M26 12l6-6 6 6')],
+['c:章魚','creature_octopus','章魚',OC('#ff8a80')],
+['c:巨型章魚','creature_giant_octopus','巨型章魚',OC('#7e57c2')+C(24,50,2,'#fff')+C(40,50,2,'#fff')],
+['c:企鵝','creature_penguin','企鵝',PG()],
+['c:皇帝企鵝','creature_emperor_penguin','皇帝企鵝',PG(E(32,31,9,3.5,'#ffd54f'))],
+['c:海豹','creature_seal','海豹',SL()],
+['c:斑海豹','creature_spotted_seal','斑海豹',SL(C(24,35,2.2,'#607d8b')+C(32,40,2.2,'#607d8b')+C(40,36,2.2,'#607d8b'))],
+['c:海龜','creature_sea_turtle','海龜',E(26,18,8,4,'#9ccc65')+E(26,50,8,4,'#9ccc65')+P('M52 34l9 2-7 3z','#9ccc65')+E(34,34,19,14,'#66bb6a')+P('M21 34h26M34 21v26')+C(13,32,8,'#9ccc65')+EY(11,30)],
+['c:海豚','creature_dolphin','海豚',P('M6 36c6-16 26-20 40-10l12-12-2 18c-6 16-30 20-50 4z','#6cb4ee')+P('M28 22l6-11 5 13z','#4a96d8')+EY(16,31)+HL('M12 43q16 8 30 2')+P('M6 36l-4 3 5 1')],
+['c:鯨魚','creature_whale','鯨魚',WH('#4aa3e8','#2f86cc',1)],
+['c:藍鯨寶寶','creature_baby_blue_whale','藍鯨寶寶',WH('#7fc4f5','#5aa9e6',.85)+C(14,38,2,'#ff9bb3')],
+['c:鯨鯊','creature_whale_shark','鯨鯊',P('M54 34l8-12v24z','#607d8b')+E(30,34,26,13,'#78909c')+P('M28 21l6-10 4 11z','#607d8b')+C(22,29,1.8,'#fff')+C(30,26,1.8,'#fff')+C(38,30,1.8,'#fff')+C(28,38,1.8,'#fff')+C(44,34,1.8,'#fff')+EY(11,31)+P('M5 38q8 3 16 0')],
+['c:海鳥','creature_seabird','海鳥',P('M14 28l-9 2 9 4z','#ffb300')+E(32,38,15,10,'#fff')+C(18,28,9,'#fff')+P('M26 32q14-16 26 0q-13 6-26 0z','#90caf9')+EY(18,26)+P('M30 48v8M37 48v8')+P('M46 36l12 4-12 2z','#90caf9')],
+['c:魟魚','creature_stingray','魟魚',P('M32 12L60 34 32 50 4 34z','#8fb8e8')+P('M32 50v13')+EY(25,31)+EY(39,31)+HL('M14 36q16 8 36 0')],
+['g7','gacha_boat_coral','珊瑚船',BT('#ff8a80','#fff3e0',P('M14 36q-6-6-2-12M50 36q6-6 2-12','none')+C(13,23,3,'#ff5a7a')+C(51,23,3,'#ff5a7a'))],
+['g8','gacha_boat_dolphin','海豚船',BT('#5aa9e6','#e8f6ff',P('M8 40q-6-8 2-14l4 3-3 6z','#6cb4ee')+C(18,47,3,'#fff'))],
+['g9','gacha_boat_pirate','海盜船',BT('#6d4c41','#263238',C(40,24,5,'#fff')+P('M37 28h6')+P('M32 6l10 3-10 3','#ff5a5a'))],
+['g10','gacha_boat_whale','鯨魚船',E(32,44,25,11,'#4aa3e8')+P('M54 42l8-10v20z','#2f86cc')+P('M32 8v24')+P('M32 11l16 20H32z','#fff')+EY(14,40)+'<path d="M26 28v-8M22 17l4 3 4-3" stroke="#8fd3ff" stroke-width="3" fill="none" stroke-linecap="round"/>'],
+['g11','gacha_boat_aurora','極光船',BT('#7e57c2','#7be0c3','<path d="M36 18l12 10" stroke="#fff" stroke-width="3" opacity=".7"/>')+star],
+['g12','gacha_decor_coral','珊瑚造景',E(32,56,18,4,'#e8d6a0')+TL('M32 54V28M32 42l-11-12M32 36l12-14M21 30l-5-6','#ff7a8a',5)+C(32,26,4,'#ff9aa8')+C(44,21,4,'#ff9aa8')+C(16,23,3.5,'#ff9aa8')],
+['g13','gacha_decor_pearl_lamp','珍珠燈','<path d="M32 4v5M13 12l3 3M51 12l-3 3" stroke="#ffd54f" stroke-width="3" stroke-linecap="round"/>'+P('M14 46q18-12 36 0l-5 10H19z','#ffb3c7')+C(32,30,16,'#fffaf0')+C(26,24,4.5,'#fff')],
+['g14','gacha_decor_jelly_lamp','水母燈',TL('M20 36q-3 8 0 16M28 36q-3 10 0 18M36 36q3 10 0 18M44 36q3 8 0 16','#d7b8ff',3.5)+P('M12 36a20 20 0 0 1 40 0z','#c9a0ff')+C(26,26,3,'#fff')+C(38,24,2,'#fff')],
+['g15','gacha_decor_garden','海底花園',E(32,57,24,4,'#e8d6a0')+TL('M16 56V36M32 56V26M48 56V34','#4caf50',3)+C(16,32,6,'#ff7ab8')+C(32,22,7,'#ffd54f')+C(48,30,6,'#7ec8ff')+C(32,22,2.5,'#ff8a3d')],
+['g16','gacha_decor_glass_house','海底玻璃屋',P('M9 56V32a23 23 0 0 1 46 0v24z','#cdeffa')+Rc(26,40,12,16,'#fff3c9',2)+C(32,28,5,'#ffd54f')+HL('M16 30q2-8 9-11')+E(32,57,26,3,'#e8d6a0')],
+['g17','gacha_diver_suit','彩色潛水服',P('M22 10l-14 13 7 9 7-4v26h24V28l7 4 7-9-14-13-6 4H28z','#ff7ad9')+'<path d="M23 44h18M23 52h18" stroke="#fff" stroke-width="3"/>'],
+['g18','gacha_diver_hat','特殊帽子',E(32,44,23,6,'#37474f')+P('M17 44c0-22 30-22 30 0z','#fff')+Rc(17,38,30,6,'#3d8bff',2)+C(32,34,4,'#ffd54f')],
+['g19','gacha_diver_mask','潛水面罩',P('M10 34H3M54 34h7')+Rc(10,20,44,26,'#37474f',11)+Rc(15,25,34,16,'#8fe3ff',7)+HL('M20 30h8')+Rc(28,46,8,6,'#ff7043',2)],
+['g20','gacha_diver_backpack','特殊背包',Rc(16,12,32,42,'#ff9f43',9)+Rc(22,36,20,13,'#ffc078',3)+P('M24 12v-3a8 8 0 0 1 16 0v3')+P('M22 24h20')+C(32,42,2,'#1f3b57')],
+['b0','boat_wood','木製小船',BT('#c98f5b','#fff3c9')],
+['b1','boat_cleaner','清潔工作船',BT('#2a9d8f','#fff',C(32,10,3,'#ffd54f'))],
+['b2','boat_explorer','海洋探索船',BT('#3d8bff','#fff',star)],
+['b3','boat_research','深海研究船',BT('#37474f','#ff7043',C(32,10,3,'#7be0ff'))],
+['b4','boat_flagship','海洋旗艦',BT('#ffd54f','#fff',star+P('M32 6l8 2-8 2z','#ff5a5a'))],
+['pd','player_diver','潛水員',C(32,18,11,'#ffcc99')+Rc(21,14,22,9,'#37474f',3)+Rc(24,16,16,5,'#8fe3ff',1)+Rc(20,30,24,22,'#ff7043',4)+Rc(46,28,7,24,'#cfd8dc',2)+Rc(22,52,8,6,'#37474f',1)+Rc(34,52,8,6,'#37474f',1)],
+['bs0','beach_cigarette','菸蒂',Rc(8,32,36,9,'#fff',2)+Rc(40,32,13,9,'#ff9f43',2)+P('M48 28q-4-6 0-12')],
+['bs1','beach_tissue','衛生紙',P('M14 22h36l4 24H10z','#fff')+P('M20 30q6 4 12 0t12 0')+HL('M18 26v14')],
+['bs2','beach_can','鋁罐',Rc(19,14,26,40,'#cfd8dc',4)+Rc(19,24,26,14,'#ff5a5a',0)+Rc(26,10,12,5,'#90a4ae',1)],
+['bs3','beach_newspaper','報紙',Rc(8,14,48,36,'#f1ede0',2)+P('M14 22h36M14 30h16M14 38h16')+Rc(34,28,16,14,'#9aa5ad',0)],
+['bs4','beach_glass_bottle','玻璃瓶',P('M27 10h10v10c6 4 8 8 8 18v16H19V38c0-10 2-14 8-18z','#7bd88f')+HL('M24 34v10')],
+['bs5','beach_wine_glass','酒杯',P('M16 10h32q0 20-16 24Q16 30 16 10z','#bfeaf5')+P('M32 34v14')+Rc(22,48,20,6,'#bfeaf5',1)],
+['bs6','beach_battery','電池',Rc(21,16,22,38,'#455a64',3)+Rc(27,9,10,7,'#cfd8dc',1)+Rc(21,26,22,10,'#ffb300',0)],
+['bs7','beach_syringe','針筒',Rc(14,27,30,11,'#fff',2)+Rc(44,30,10,5,'#cfd8dc',1)+P('M14 33H6')+Rc(20,27,4,11,'#ff5a5a',0)],
+['z0','map_island_bay','新手灣島',E(32,50,27,8,'#e8d6a0')+E(32,44,21,10,'#6bbf59')+TL('M32 42V24','#8b5a2b',3)+C(25,22,6,'#3f9e47')+C(39,22,6,'#3f9e47')+C(32,16,6,'#3f9e47')],
+['z1','map_island_coral','珊瑚礁島',E(32,50,27,8,'#e8d6a0')+E(32,44,21,10,'#7ee0c8')+TL('M24 44V28M32 44V22M40 44V30','#ff7a8a',4)+C(24,26,4,'#ff9aa8')+C(32,20,4,'#ff9aa8')+C(40,28,4,'#ff9aa8')],
+['z2','map_island_blue','深藍島',E(32,50,27,8,'#7f98c9')+E(32,44,21,10,'#5b7fc9')+P('M18 44l10-22 8 14 8-10 6 18z','#2a4b9c')],
+['z3','map_island_deep','深海島',E(32,50,27,8,'#4a5a78')+E(32,44,21,10,'#455a7a')+P('M20 44l6-20 6 20zM34 44l6-14 6 14z','#7e57c2')+star],
+['z4','map_island_polar','極地島',E(32,50,27,8,'#dff3ff')+E(32,44,21,10,'#f0fbff')+P('M16 44l12-24 8 14 6-8 8 18z','#bfe8ff')],
+['u:home','ui_home','首頁',P('M6 30L32 8l26 22z','#ff6b6b')+Rc(13,30,38,24,'#fff3c9',0)+Rc(27,38,10,16,'#8b5a2b',0)+Rc(17,35,7,7,'#7ad7f0',0)],
+['u:map','ui_map','地圖',P('M6 14l16-4 20 6 16-4v38l-16 4-20-6-16 4z','#ffe9a8')+P('M22 10v38M42 16v38')+P('M26 30l8 8M34 30l-8 8')],
+['u:book','ui_book','圖鑑',Rc(12,8,40,48,'#3d8bff',3)+Rc(12,8,7,48,'#2a6fb0',2)+Rc(25,16,20,8,'#fff3c9',0)+Rc(25,30,20,3,'#fff3c9',0)],
+['u:gacha','ui_gacha','扭蛋機',C(32,24,19,'#cdeffa')+C(25,20,5,'#ff5a5a')+C(38,26,5,'#ffd54f')+C(30,30,4,'#7be0c3')+Rc(14,42,36,16,'#ff5a5a',3)+Rc(26,46,12,10,'#1f3b57',1)],
+['u:shop','ui_shop','商店',Rc(10,26,44,28,'#ffd36b',0)+P('M6 26l5-14h42l5 14z','#ff6b6b')+Rc(26,38,12,16,'#8b5a2b',0)],
+['u:room','ui_room','房間',Rc(6,32,52,14,'#7ec8ff',2)+Rc(6,24,14,12,'#fff',2)+Rc(6,46,5,10,'#8b5a2b',0)+Rc(53,46,5,10,'#8b5a2b',0)],
+['u:rescue','ui_rescue','救助',C(32,32,22,'#ff5a5a')+C(32,32,10,'#fff3c9')+P('M32 10v12M32 42v12M10 32h12M42 32h12')],
+['u:quiz','ui_quiz','問答',P('M8 10h48v32H32l-10 12v-12H8z','#fff')+P('M26 22q0-7 6-7t6 7q0 5-6 8v4')+C(32,38,1.6,'#1f3b57')],
+['u:more','ui_more','更多',Rc(6,20,52,24,'#cfe8ff',4)+C(18,32,3,'#1f3b57')+C(32,32,3,'#1f3b57')+C(46,32,3,'#1f3b57')],
+['u:coin','ui_coin','金幣',C(32,32,22,'#ffd54f')+C(32,32,13,'#ffc107')+P('M32 24v16')],
+['u:gem','ui_gem','碎片',P('M32 6l20 16-20 36L12 22z','#7be0ff')+P('M12 22h40M32 6l-8 16 8 36 8-36z')],
+['u:ticket','ui_ticket','扭蛋券',Rc(6,18,52,28,'#ff9f43',3)+C(6,32,5,'#fdf6e3')+C(58,32,5,'#fdf6e3')+P('M24 22v20')],
+['u:star','ui_star','星星',P('M32 6l7 17 18 2-14 12 5 18-16-10-16 10 5-18L7 25l18-2z','#ffd54f')],
+['u:wave','ui_wave','聲望',TL('M6 24q8-10 16 0t16 0t16 0','#3d8bff',5)+TL('M6 42q8-10 16 0t16 0t16 0','#7be0ff',5)],
+['u:lock','ui_lock','鎖頭',Rc(16,28,32,26,'#ffd54f',3)+P('M22 28v-6a10 10 0 0 1 20 0v6')+C(32,41,3,'#1f3b57')]
+];})();
+
+// ===== 第四批：圖片素材系統 =====
+const IC=Object.fromEntries(ART_.map(a=>[a[0],a[3]])),_uri={},_im={};
+const svgOf=k=>`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">${IC[k]}</svg>`;
+function URI(k){return _uri[k]||(_uri[k]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgOf(k)))}
+function pic(k,e,s,st){s=s||32;if(!IC[k])return`<span style="font-size:${Math.round(s*.8)}px;${st||''}">${e}</span>`;return`<img src="${URI(k)}" width="${s}" height="${s}" alt="" style="vertical-align:middle;${st||''}" onerror="this.outerHTML='<span style=font-size:${Math.round(s*.8)}px>${e}</span>'">`}
+function emg(k,x,y,s,e,a,fl){let im=_im[k];if(!im&&IC[k]){im=_im[k]=new Image();im.onerror=()=>{im.bad=1};im.src=URI(k)}if(im&&im.complete&&im.naturalWidth&&!im.bad){g.save();g.globalAlpha=a==null?1:a;g.translate(x,y);if(fl)g.scale(-1,1);g.drawImage(im,-s/2,-s/2,s,s);g.restore()}else em(x,y,Math.round(s*.85),e,a,fl)}
+// ===== 題庫擴充 =====
+QZ.forEach(q=>{if(/珊瑚|海草|紅樹林|生物多樣|氣候/.test(q[2]))q[0]=4;else if(q[0]==2)q[0]=3});
+const CAT=['海洋生物','海洋污染','垃圾分類','環境保育','海洋生態'],QT={mc:'單選',tf:'是非',sc:'情境',cl:'分類'};
+[[1,1,'塑膠製品丟進海裡後很快就會完全消失。',0,'塑膠很難自然分解，只會破碎成更小的碎片。'],[1,1,'海龜可能把漂浮的塑膠袋誤認為水母。',1,'塑膠袋在水中漂浮的樣子很像水母，海龜誤食可能阻塞消化道。'],[1,1,'廢棄漁網只會影響魚類，不會傷害海龜或海鳥。',0,'漁網會纏住魚、海龜、海鳥與鯨豚等各種生物。'],[1,1,'吸管與塑膠袋是常見的海洋垃圾。',1,'一次性塑膠用品輕、數量多，容易被風與水流帶入海洋。'],[1,1,'減少使用一次性塑膠，有助於降低海洋垃圾。',1,'從源頭減量是最有效的做法之一。'],
+[1,2,'海洋垃圾有很大一部分來自陸地活動。',1,'丟棄的垃圾可經風、雨水與河川流入海洋。'],[1,2,'微塑膠可能被小型生物吃進去，再沿著食物鏈累積。',1,'微塑膠及附著的污染物可能在食物鏈中傳遞。'],[1,2,'把垃圾丟進排水溝不會影響海洋。',0,'排水溝與河川最終多半通往海洋。'],[1,2,'油污外洩只污染海面，對海鳥沒有影響。',0,'油污沾附羽毛會破壞防水與保暖，嚴重時致命。'],[1,2,'船隻與水下噪音也可能干擾鯨豚的溝通與定位。',1,'鯨豚依靠聲音生活，噪音污染會造成干擾。'],[1,2,'肥料與生活污水造成的「優養化」可能使海水缺氧。',1,'養分過多導致藻類大量繁殖，分解時消耗氧氣。'],
+[1,3,'優養化只會讓海水變得更清澈。',0,'優養化常造成藻華與缺氧，使水質惡化。'],[1,3,'保麗龍會破碎成許多小碎粒，非常難清除。',1,'破碎後的碎粒容易散布並被生物誤食。'],[1,3,'幽靈漁具在遺失後就不會再傷害生物。',0,'它們可能在海中持續困住生物很長時間。'],[1,3,'塑膠被陽光與波浪打碎，並不代表它消失了。',1,'只是變成更小的微塑膠，仍留在環境中。'],[1,3,'「海洋垃圾帶」是一整塊可以踩上去的實心垃圾島。',0,'多半是分散的碎片與微塑膠，並非實心的島。'],
+[3,1,'遇到野生海洋動物應保持距離，不餵食、不追逐。',1,'干擾與餵食會改變牠們的行為並可能造成傷害。'],[3,2,'海洋保護區內可以隨意大量捕撈。',0,'保護區的目的就是限制破壞活動，讓生態恢復。'],[3,2,'購買來源清楚、可追溯的海鮮有助於永續漁業。',1,'可追溯讓消費者了解來源與捕撈方式。'],[3,2,'淨灘活動也有助於減少海洋垃圾。',1,'在垃圾入海前清除，能減少對生物的威脅。'],[3,3,'禁用破壞性漁法有助於保護海底棲地。',1,'例如炸魚、毒魚等漁法會嚴重破壞棲地。'],[3,3,'魚群數量減少後，繼續大量捕撈幾年就會自然變多。',0,'持續過度捕撈會讓資源更難恢復。'],
+[4,1,'珊瑚礁是許多海洋生物的家。',1,'珊瑚礁提供食物、躲藏與繁殖的場所。'],[4,1,'海水越深，陽光越容易到達海底。',0,'陽光隨深度快速減弱，深海幾乎沒有光。'],[4,1,'浮游植物是海洋食物鏈的重要基礎。',1,'它們行光合作用，是許多生物的食物來源。'],[4,1,'海水是淡水。',0,'海水含有鹽分，是鹹水。'],[4,1,'陽光能到達的淺層海域，是大部分海洋生物活動的區域。',1,'有光才有光合作用，淺層海域生產力較高。'],[4,1,'海洋提供地球上很重要的一部分氧氣。',1,'浮游植物與海藻的光合作用貢獻大量氧氣。'],
+[4,2,'海草床可以提供幼魚棲地並穩定海底沙泥。',1,'海草床是重要的育幼場。'],[4,2,'紅樹林生長在海水與淡水交會的潮間帶。',1,'紅樹林能適應鹹淡水交會與潮汐變化。'],[4,2,'食物鏈中的「生產者」通常指能行光合作用的生物。',1,'如浮游植物與海草。'],[4,2,'珊瑚白化代表珊瑚一定已經死亡。',0,'白化時珊瑚仍有機會恢復，但壓力持續就可能死亡。'],[4,2,'洋流會影響海水溫度與生物分布。',1,'洋流攜帶熱量與養分，影響各地的生態。'],[4,2,'上升流把深層富含養分的海水帶到表層，常形成豐富漁場。',1,'養分帶動浮游植物生長，進而支持食物鏈。'],
+[4,3,'深海熱泉附近的生物可以不靠陽光，而利用化學合成取得能量。',1,'熱泉區的細菌行化學合成，支撐獨特的生態系。'],[4,3,'潮間帶生物需要適應漲退潮造成的環境變化。',1,'乾燥、溫度與鹽度的變化都是挑戰。'],[4,3,'海洋吸收過多二氧化碳會造成海水酸化，影響貝類與珊瑚形成外殼或骨骼。',1,'酸化會干擾鈣化作用。'],[4,3,'移除食物鏈頂端的掠食者，不會對生態系造成任何影響。',0,'可能造成獵物數量失衡，引發連鎖效應。'],[4,3,'海水酸化會讓貝類更容易形成堅硬的殼。',0,'酸化反而使鈣化更困難。'],[4,3,'生物多樣性較高的生態系，通常較能抵抗干擾。',1,'多樣的物種讓生態系更有韌性。']
+].forEach(r=>QZ.push([r[0],r[1],r[2],r[3]?['正確','錯誤']:['錯誤','正確'],r[4],'tf']));
+[[3,2,'你在海灘看到一隻受傷的海鳥，翅膀下垂。最適當的做法？',['保持距離、避免驚嚇並通報野生動物救援單位','抱回家用水餵','追著牠拍照','放進紙箱帶去海邊放生'],'受驚或不當處置可能加重傷勢，應交給專業人員。'],[3,3,'你看到有人在海洋保護區內用網大量捕魚，應該？',['記錄時間地點並通報主管機關','衝上前搶網','加入一起捕','假裝沒看到'],'安全第一，用通報與證據協助執法。'],[3,1,'想買友善海洋的海鮮，可以優先看？',['永續認證或可追溯標示','最便宜的','最大隻的','最稀有的'],'來源與捕撈方式清楚較能降低資源壓力。'],[1,2,'在海邊吃完東西，手上有塑膠餐盒與空瓶，應該？',['帶走並分類丟棄','丟進海裡','埋進沙裡','留在原地'],'垃圾要帶離並正確分類。'],[1,3,'河口出現油污漂向岸邊，較適當的做法是？',['避免自行處理並通報主管機關','倒入肥皂水沖進海裡','點火燒掉','不理它'],'油污處理需專業設備，錯誤處置可能擴大污染。'],[1,1,'海灘上有一支針筒，應該怎麼做？',['用夾具取走並交給特殊廢棄物處理，不徒手碰觸','徒手撿起丟垃圾桶','丟進海裡','用腳踢開'],'針筒屬特殊廢棄物，直接接觸有風險。'],[4,3,'有人在珊瑚礁上踩踏拍照，你可以？',['勸導保持距離，不觸碰珊瑚','跟著踩','敲下一小塊當紀念','撿珊瑚回家'],'珊瑚生長緩慢又脆弱，踩踏會造成傷害。'],[4,2,'想減少漁業對海底棲地的傷害，應支持？',['較低衝擊的漁法','增加底拖網','使用炸魚','使用毒魚'],'低衝擊漁法能保護棲地與非目標物種。'],[0,2,'浮潛時遇到海龜靠近，最好的做法是？',['保持距離，不觸碰不追逐','抓住龜殼合照','餵牠吃東西','用腳蹼驅趕'],'接觸或追逐會干擾牠們休息與覓食。']].forEach(r=>QZ.push([r[0],r[1],r[2],r[3],r[4],'sc']));
+[[4,1,'海洋食物鏈的基礎生產者是？',['浮游植物','鯨魚','海龜','鯊魚'],'浮游植物行光合作用，是食物鏈基礎。'],[4,2,'「潮間帶」指的是？',['漲潮與退潮之間會交替浸水的區域','永遠在水下的深海','海岸上方的山區','河川上游'],'潮間帶生物需適應乾濕交替。'],[4,3,'海水酸化的主要原因是？',['海洋吸收大氣中過多的二氧化碳','海中垃圾太多','魚類太多','海風太強'],'二氧化碳溶入海水會使酸鹼值下降。'],[4,2,'下列哪個是正確的食物鏈？',['浮游植物→小魚→大魚','大魚→小魚→浮游植物','小魚→浮游植物→大魚','大魚→浮游植物→小魚'],'能量由生產者往消費者傳遞。']].forEach(r=>QZ.push([r[0],r[1],r[2],r[3],r[4]]));
+[[3,2,'在淨灘時把垃圾正確分類，有什麼好處？',1,'分類正確才能被回收再利用，減少最終掩埋或流入環境的垃圾。'],[3,2,'購買以保育類野生動物製成的紀念品，也是支持保育的方式。',0,'購買會助長非法貿易，應該拒絕。']].forEach(r=>QZ.push([r[0],r[1],r[2],r[3]?['正確','錯誤']:['錯誤','正確'],r[4],'tf']));
+QZ.push([3,2,'設置「禁漁區」的主要目的是？',['保護重要棲地與繁殖場所，讓資源休養生息','方便遊客潛水','讓船隻停靠','增加垃圾'],'禁漁區讓魚群與棲地有恢復的空間。']);
+const CLS=[['菸蒂',0,'含濾嘴與殘留物，無法回收',1],['用過的衛生紙',0,'沾染污物，不能回收',1],['尿布',0,'含排泄物與高吸水材料',1],['口罩',0,'多層纖維與耳帶，屬一般垃圾',2],['髒污的紙餐盒',0,'油污嚴重的紙餐盒無法回收',2],['貓砂',0,'混有排泄物，屬一般垃圾',3],['破碎陶瓷',0,'陶瓷不能與玻璃一起回收',3],['膠帶',0,'黏性複合材質，難以回收',3],
+['吸管',1,'一次性塑膠，容易變成海洋垃圾',1],['寶特瓶',1,'塑膠瓶，清空後再回收',1],['塑膠袋',1,'輕薄易飄散，易傷害海龜',1],['塑膠湯匙',1,'一次性塑膠餐具',2],['飲料杯蓋',1,'塑膠材質',2],['保麗龍餐盒',1,'屬塑膠類，容易破碎成微粒',2],['漁線',1,'塑膠線材，會纏繞生物',3],['洗髮精瓶',1,'塑膠容器，清洗後回收',3],
+['鋁罐',2,'金屬可回收，壓扁後投入',1],['紙盒',2,'乾淨紙類可回收',1],['報紙',2,'紙類可回收',1],['鐵罐',2,'金屬可回收',2],['紙箱',2,'壓平後回收',2],['雜誌',2,'紙類可回收',2],['金屬瓶蓋',2,'金屬類可回收',3],['金屬衣架',2,'金屬類可回收',3],
+['玻璃瓶',3,'玻璃可回收再製',1],['玻璃罐',3,'清洗後回收',1],['酒杯',3,'玻璃製品，小心破碎',2],['醬油瓶',3,'玻璃瓶可回收',2],['果醬罐',3,'玻璃罐可回收',2],['玻璃杯',3,'玻璃製品，包好再投放',3],
+['電池',4,'含重金屬，需專門回收',1],['針筒',4,'醫療廢棄物，勿徒手碰觸',1],['日光燈管',4,'含汞，需專門回收',2],['廢機油',4,'會污染水與土壤',2],['過期藥品',4,'需交由藥局或專門管道處理',2],['噴霧罐',4,'內含壓力與化學物質',3],['手機',4,'含電子零件與電池',3]];
+CLS.forEach(c=>{const ds=sh(BC_.map((n,i)=>i).filter(i=>i!=c[1])).slice(0,3);QZ.push([2,c[3],`「${c[0]}」應該丟進哪一類回收區？`,[BC_[c[1]],...ds.map(i=>BC_[i])],`${c[0]}屬於「${BC_[c[1]]}」：${c[2]}。`,'cl','cl:'+c[0]])});
+CD.forEach((c,i)=>{const x=CX[i],n=c[0],pk=f=>sh([...new Set(CX.map(y=>y[f]))].filter(v=>v!=x[f])).slice(0,3);
+QZ.push([0,1,`${n}的食性主要是？`,[x[0],...pk(0)],`${n}主要以「${x[0]}」為食。`,'mc','d:'+n]);
+QZ.push([0,2,`哪種海洋生物具有這個特徵：「${x[2]}」？`,[n,...sh(CD.map(y=>y[0]).filter(v=>v!=n)).slice(0,3)],`「${x[2]}」是${n}的特徵。`,'mc','f:'+n]);
+QZ.push([0,3,`${n}面臨的主要環境威脅是？`,[x[1],...pk(1)],`${n}面臨的威脅包括：${x[1]}。`,'mc','t:'+n]);
+const w=pk(0)[0];QZ.push([0,1,`${n}主要以「${i%2?x[0]:w}」為食。`,i%2?['正確','錯誤']:['錯誤','正確'],`${n}主要以「${x[0]}」為食。`,'tf','tf:'+n])});
+function qNorm(q){const t=q[5]||'mc';return{q:q[2],o:t=='tf'?['正確','錯誤'].map(x=>[x,x==q[3][0]]):sh(q[3].map((x,i)=>[x,i==0])),e:q[4],d:q[1],t}}
+function pickQ(pool,n){S.qh=S.qh||{};const id=q=>q[6]||q[2],u=pool.filter(q=>!S.qh[id(q)]);let out;if(u.length>=n)out=sh(u).slice(0,n);else{const rest=pool.filter(q=>S.qh[id(q)]);pool.forEach(q=>delete S.qh[id(q)]);out=u.concat(sh(rest).slice(0,n-u.length))}out.forEach(q=>S.qh[id(q)]=1);return out}
+function quizM(){S.qh=S.qh||{};openM(npcH('res')+`<h3>🧠 海洋知識問答</h3><p>題庫 ${QZ.length} 題・已出現 ${Object.keys(S.qh).length} 題・累計答對 ${S.qz.ok}<br><small>優先出沒答過的題目，全部出現後才重新洗牌；答對 +$100×難度，連對加碼，4～5 題正確有聲望獎勵</small></p><button class="btn" onclick="qStart('r')">🎲 隨機挑戰</button> <button class="btn" onclick="qStart('d')">📖 圖鑑測驗</button><p><b>主題</b><br>${CAT.map((n,i)=>`<button class="btn" style="margin:2px" onclick="qStart('c${i}')">${n}</button>`).join('')}</p><p><b>難度</b><br>${[1,2,3].map(d=>`<button class="btn" style="margin:2px" onclick="qStart('l${d}')">${'★'.repeat(d)}</button>`).join('')}</p>`)}
+function qStart(m){S.qh=S.qh||{};let pool;if(m=='r')pool=QZ;else if(m[0]=='c')pool=QZ.filter(q=>q[0]==+m[1]);else if(m[0]=='l')pool=QZ.filter(q=>q[1]==+m[1]);else{pool=QZ.filter(q=>q[6]&&/^(d|f|t|tf):/.test(q[6])&&S.cs[q[6].split(':')[1]]);if(pool.length<5){toast('至少發現 2 種生物才能進行圖鑑測驗');return}}QS={qs:pickQ(pool,5).map(qNorm),i:0,ok:0,st:0,sum:0,w:[]};save();qShow()}
+function qShow(){const q=QS.qs[QS.i];openM(`<small>第 ${QS.i+1}/5 題・【${QT[q.t]}】・難度 ${'★'.repeat(q.d)}</small><h3>${q.q}</h3>`+q.o.map((o,j)=>`<button class="btn" style="display:block;width:100%;margin:5px 0;text-align:left" onclick="qAns(${j})">${o[0]}</button>`).join(''),1)}
+function qAns(j){const q=QS.qs[QS.i],ok=q.o[j][1],ca=q.o.find(o=>o[1])[0];QS.sum+=q.d;let g=0;if(ok){QS.ok++;QS.st++;S.qz.ok++;g=100*q.d+(QS.st>=3?50:0);S.money+=g;addXp(3*q.d)}else{QS.st=0;QS.w.push([q.q,ca,q.e])}hud();openM(`<h3>${ok?'✅ 答對！ +'+fm(g)+(QS.st>=3?'（連對 '+QS.st+' 題）':''):'❌ 答錯了'}</h3><p>正確答案：<b>${ca}</b></p><p>💡 ${ok?'知識補充：':'原因：'}${q.e}</p><button class="btn" onclick="qNext()">${QS.i<4?'下一題':'看結果'}</button>`,1)}
+function qNext(){QS.i++;if(QS.i<5){qShow();return}const p=QS.ok==5,tr=p&&QS.sum>=12;S.qz.n++;if(p){S.rep+=3;S.sh+=tr?3:1}else if(QS.ok==4)S.rep++;if(tr)S.own.q_tr=1;qp('z');save();hud();
+openM(`<div style="text-align:center"><div style="font-size:54px">${p?'🏆':'📘'}</div><h3>答對 ${QS.ok}/5</h3><p>${p?'全對！聲望 +3、碎片 +'+(tr?3:1)+(tr?'、獲得知識大師獎盃！':''):QS.ok==4?'差一題全對！聲望 +1':'再接再厲，多讀圖鑑會有幫助！'}</p></div>${QS.w.length?'<p><b>📚 複習重點</b></p>'+QS.w.map(w=>`<p><small>${w[0]}<br>答案：<b>${w[1]}</b>｜${w[2]}</small></p>`).join(''):''}<div style="text-align:center"><button class="btn" onclick="quizM()">再挑戰</button></div>`)}
+
+// ===== 第五批：直式像素版 =====
+const FT0=CanvasRenderingContext2D.prototype.fillText,TQ_=[];
+g.fillText=function(t,x,y){TQ_.push([t,x,y,this.font,this.fillStyle,this.textAlign,this.globalAlpha,this.getTransform(),this.shadowBlur,this.shadowColor])};
+let pc=null;
+function pixelate(){const PX=Math.max(2,Math.round(W/170)),w=Math.ceil(W/PX),h=Math.ceil(H/PX);if(!pc||pc.width!=w||pc.height!=h){pc=document.createElement('canvas');pc.width=w;pc.height=h}
+const x=pc.getContext('2d');x.imageSmoothingEnabled=true;x.clearRect(0,0,w,h);x.drawImage(cv,0,0,W,H,0,0,w,h);g.save();g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.clearRect(0,0,W,H);g.drawImage(pc,0,0,w,h,0,0,w*PX,h*PX);g.restore();
+TQ_.forEach(a=>{g.save();g.setTransform(a[7]);g.font=a[3];g.fillStyle=a[4];g.textAlign=a[5];g.globalAlpha=a[6];g.shadowBlur=a[8];g.shadowColor=a[9];FT0.call(g,a[0],a[1],a[2]);g.restore()});TQ_.length=0}
+function pz(src,N){const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.drawImage(src,0,0,N,N);const d=x.getImageData(0,0,N,N),p=d.data;for(let i=0;i<p.length;i+=4){if(p[i+3]<110)p[i+3]=0;else{p[i+3]=255;for(let j=0;j<3;j++)p[i+j]=Math.min(255,Math.round(p[i+j]/51)*51)}}x.putImageData(d,0,0);return c}
+const _pe={},_pc={};
+function PEc(ch){if(_pe[ch])return _pe[ch];const t=document.createElement('canvas');t.width=t.height=40;const x=t.getContext('2d');x.font='30px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';if(ch)x.fillText(ch,20,21);return _pe[ch]=pz(t,24)}
+const cu=c=>c._u||(c._u=c.toDataURL());
+function pxLoad(){return Promise.all(Object.keys(IC).map(k=>new Promise(r=>{const im=new Image();im.onload=()=>{try{_pc[k]=pz(im,k[0]=='u'?24:32)}catch(e){}r()};im.onerror=r;im.src=URI(k)})))}
+function em(x,y,s,ch,a,fl){const c=PEc(ch);g.save();g.imageSmoothingEnabled=false;g.globalAlpha=a==null?1:a;g.translate(x,y);if(fl)g.scale(-1,1);const z=s*1.25;g.drawImage(c,-z/2,-z/2,z,z);g.restore()}
+function emg(k,x,y,s,e,a,fl){const c=_pc[k];if(!c){em(x,y,s*.8,e||'',a,fl);return}g.save();g.imageSmoothingEnabled=false;g.globalAlpha=a==null?1:a;g.translate(x,y);if(fl)g.scale(-1,1);g.drawImage(c,-s/2,-s/2,s,s);g.restore()}
+function pic(k,e,s,st){s=s||32;const c=_pc[k]||(!IC[k]?PEc(e||''):null),u=c?cu(c):(IC[k]?URI(k):'');return`<img class="px" src="${u}" width="${s}" height="${s}" alt="" style="${st||''}" onerror="this.style.visibility='hidden'">`}
+const EMR=/\p{Extended_Pictographic}(?:[\uFE0F\u{1F3FB}-\u{1F3FF}]|\u200D\p{Extended_Pictographic})*/gu,EMK={'💰':'u:coin','💎':'u:gem','🎫':'u:ticket','⭐':'u:star','🌊':'u:wave','🔒':'u:lock','🗺':'u:map','🏠':'u:room','🛒':'u:shop','🍾':'t12','🎒':'g20','🎰':'u:gacha','📖':'u:book','🧠':'u:quiz','🩺':'u:rescue','➕':'u:more'};
+function pxDom(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),ns=[];let n;while(n=w.nextNode()){if(!/TEXTAREA|OPTION|SCRIPT|STYLE/.test(n.parentNode.nodeName)&&n.nodeValue.search(EMR)>=0)ns.push(n)}
+ns.forEach(n=>{const f=document.createDocumentFragment(),t=n.nodeValue;let last=0;t.replace(EMR,(m,i)=>{f.appendChild(document.createTextNode(t.slice(last,i)));const im=document.createElement('img'),k=EMK[m.replace(/\uFE0F/g,'')];im.className='ic';im.alt='';im.src=cu(_pc[k]||PEc(m));f.appendChild(im);last=i+m.length;return m});f.appendChild(document.createTextNode(t.slice(last)));n.replaceWith(f)})}
+function watchPx(el){const ob=new MutationObserver(()=>{ob.disconnect();pxDom(el);ob.observe(el,{childList:true,subtree:true,characterData:true})});ob.observe(el,{childList:true,subtree:true,characterData:true});pxDom(el)}
+function isl(x,y,s,t){g.save();g.translate(x,y+Math.sin(t+x)*2);g.scale(s,s);g.fillStyle='#e8d6a0';g.beginPath();g.ellipse(0,10,34,9,0,0,7);g.fill();g.fillStyle='#6bbf59';g.beginPath();g.ellipse(0,4,26,11,0,0,7);g.fill();g.fillStyle='#8b5a2b';g.fillRect(-2,-22,4,26);g.fillStyle='#3f9e47';[[-10,-22],[10,-22],[0,-30]].forEach(a=>{g.beginPath();g.arc(a[0],a[1],8,0,7);g.fill()});g.restore()}
+function sun(x,y){g.fillStyle='#fff3a0';g.beginPath();g.arc(x,y,26,0,7);g.fill();g.fillStyle='#ffd54f';g.beginPath();g.arc(x,y,18,0,7);g.fill()}
+function cloud(x,y,s){g.fillStyle='#fff';[[0,0,14],[14,4,11],[-14,5,10],[26,8,8]].forEach(a=>{g.beginPath();g.arc(x+a[0]*s,y+a[1]*s,a[2]*s,0,7);g.fill()})}
+const BK={'菸蒂':'bs0','衛生紙':'bs1','塑膠袋':'t1','吸管':'t0','寶特瓶':'t2','鋁罐':'bs2','紙盒':'t3','報紙':'bs3','玻璃瓶':'bs4','酒杯':'bs5','電池':'bs6','針筒':'bs7'};
+function buildNav(){const b=(a,c)=>`<button class="${c}" onclick="${a[2]}">${pic(a[0],'',c=='nb'?30:26)}<span>${a[1]}</span></button>`;
+$('nav').innerHTML=[['u:home','首頁','navHome()'],['u:map','地圖','mapM()'],['g20','背包','bagM()'],['u:book','圖鑑','dexM(0)'],['u:gacha','扭蛋','gachaM()']].map(a=>b(a,'nb')).join('');
+$('qa').innerHTML=[['u:shop','商店','shopM(0)'],['u:room','房間','roomM()'],['t12','漂流瓶','bottlesM()'],['u:rescue','救助','rescueInfoM()'],['u:quiz','問答','quizM()'],['u:more','更多','moreM()']].map(a=>b(a,'qb')).join('')}
+function navHome(){closeM()}
+function setMode(m){mode=m;const h=m=='harbor';$('nav').style.display=$('qa').style.display=h?'flex':'none';$('dui').style.display=h?'none':'block';$('bb').textContent=m=='beach'?'結束':'返回船隻';hud()}
+function hud(){const L=lvIdx(),done=S.q.filter(q=>q.p>=q.n&&!q.c).length;let h=`<span class=chip>${ITM[S.eqp.hair]?ITM[S.eqp.hair][2]:'🧑'} Lv.${S.lv}</span><span class=chip>💰${fm(S.money)}</span><span class=chip style="pointer-events:auto" onclick="repM()">🌊${S.title||RLN[L]}・${S.rep}</span>`;
+if(mode=='harbor')h+=`<span class=chip>💎${S.sh}</span><span class=chip>🎫${S.tk}</span><span class=chip>📋任務 ${done}/${S.q.length}</span><span class=chip>${B[S.boat][1]}</span>`;else if(G)h+=`<span class=chip>🫧${Math.ceil(G.oxy)}秒</span><span class=chip>🎒${bag()}/${cap()}</span><span class=chip>${Z[G.z][0]} ${S.clean[G.z].toFixed(1)}%</span>`;
+if(mode=='beach'&&BE)h+=`<span class=chip>⏱${Math.ceil(BE.t)}秒</span><span class=chip>✅${BE.ok}/${BE.tot}</span><span class=chip>分數 ${BE.sc}</span>`;$('hud').innerHTML=h}
+cv.onpointerdown=e=>{if(mode!='harbor'||$('m').style.display=='flex')return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,hz=H*.34;if(Math.hypot(x-W/2,y-hz)<70){mapM();return}BT.forEach(b=>{if(Math.hypot(x-b[0],y-b[1])<38)bottleM(b[2])})};
+
+
+let LSOK=true;try{localStorage.setItem('og_t','1')}catch(e){LSOK=false}
+function setM(){openM(`<h3>⚙️ 遊戲設定</h3><p>進度自動儲存於瀏覽器。若環境無法儲存（例如部分 Google 嵌入環境），請用「匯出存檔」複製備份文字。<br><small>操作：WASD／方向鍵移動，E 收集；手機使用搖桿與按鈕。</small></p><textarea id="sv" style="width:100%;height:70px"></textarea><br><button class="btn" onclick="$('sv').value=btoa(unescape(encodeURIComponent(JSON.stringify(S))))">匯出存檔</button> <button class="btn" onclick="impSave()">匯入存檔</button><p><button class="btn" style="background:#ff8a80" onclick="resetSave()">🗑️ 重置存檔</button></p>`)}
+function impSave(){try{const o=JSON.parse(decodeURIComponent(escape(atob($('sv').value.trim()))));S=Object.assign(def(),o);migrate();save();hud();closeM();toast('匯入成功')}catch(e){toast('存檔格式錯誤')}}
+if(!LSOK)setTimeout(()=>toast('⚠️ 此環境無法自動儲存，請到設定匯出存檔'),1500);
+
+migrate();genQ();['mb','hud','toast'].forEach(i=>watchPx($(i)));buildNav();rs();setMode('harbor');pxLoad().then(()=>{buildNav();hud();window.PXREADY=1});hud();requestAnimationFrame(loop);
+if(!S.seen){S.seen=1;save();openM('<h3>🌊 歡迎，海洋守護者！</h3><p>1. 按「出海探索」進入新手灣。<br>2. 靠近垃圾按 <b>E</b>（手機：E 收集鈕）撿起。<br>3. 返回船隻後到「回收中心」賣錢，升級船與裝備。<br>4. 清理越多，海水越清澈、珊瑚與魚群越多！<br>5. 主畫面海上的 🍾 漂流瓶是每日任務，點擊查看。<br>6. 避開海龜、海豚、鯨魚與珊瑚。</p>')}
+</script></body></html>
